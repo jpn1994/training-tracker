@@ -1,0 +1,9 @@
+# Personal training data stays on this Mac; the repository holds only the app.
+data/
+CONTEXT.md
+exports/
+logs/
+.claude/settings.local.json
+*.tmp
+__pycache__/
+.DS_Store

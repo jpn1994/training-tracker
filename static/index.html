@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Log</title>
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #fff; --ink: #1c1c1a; --muted: #6b6a66; --line: #e3e1dc;
+  --accent: #2f6f4f; --accent-ink: #fff; --danger: #b3261e; --chip: #eef3ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151614; --panel: #1e1f1d; --ink: #ecebe7; --muted: #9a9892; --line: #2f302d;
+          --accent: #6cc39a; --accent-ink: #0f1a14; --danger: #f28b82; --chip: #233129; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+       font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--line);
+         background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+header h1 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
+nav { display: flex; gap: 4px; }
+nav button { background: none; border: 0; color: var(--muted); padding: 6px 10px; border-radius: 8px; font: inherit; cursor: pointer; }
+nav button.on { background: var(--chip); color: var(--ink); font-weight: 600; }
+main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 9px; min-width: 0; }
+textarea { width: 100%; min-height: 70px; resize: vertical; }
+input[type=number] { width: 78px; }
+button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.danger { color: var(--danger); }
+button.link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; padding: 2px 6px; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.session { cursor: pointer; }
+.session:hover { border-color: var(--accent); }
+.session .top { display: flex; justify-content: space-between; gap: 10px; }
+.session ul { margin: 8px 0 0; padding-left: 18px; }
+.ex { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.sets { display: grid; grid-template-columns: 28px repeat(3, 84px) 64px 28px; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; }
+.sets input { width: 100%; }
+.hidden { display: none !important; }
+pre { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Menlo, monospace; margin: 0; max-height: 65vh; overflow: auto; }
+svg text { fill: var(--muted); font-size: 11px; }
+.s-rest { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  border-radius: 8px; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
+.s-rest.live { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#timer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 3; background: var(--panel); border-top: 1px solid var(--line);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#timer .clock { font: 600 28px/1 ui-monospace, Menlo, monospace; min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+#timer .clock.over { color: var(--danger); }
+#timer .bar { position: absolute; top: -1px; left: 0; height: 3px; background: var(--accent); transition: width .25s linear; }
+#timer .presets button.on { background: var(--chip); font-weight: 600; }
+@media (max-width: 600px) { #timer .lbl { display: none; } #timer { flex-wrap: nowrap; gap: 8px; } #timer .clock { font-size: 24px; min-width: 76px; } }
+#timer .lbl { font-size: 12px; color: var(--muted); width: 100%; text-align: center; margin-top: -4px; }
+main { padding-bottom: 120px; }
+.toast { bottom: 90px; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+  padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.big { padding: 10px 18px; font-size: 16px; }
+.plan { margin: 10px 0 0; padding-left: 18px; } .plan li { margin: 6px 0; }
+.cue { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.live-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lex.complete { opacity: .6; }
+.lsets { display: grid; grid-template-columns: 22px 1fr 1fr 1fr 92px; gap: 8px; align-items: center; margin: 10px 0; font-size: 13px; max-width: 460px; }
+.lsets input { width: 100%; font-size: 16px; padding: 9px 8px; }
+.done-btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 10px; padding: 10px 6px; cursor: pointer; white-space: nowrap; }
+.done-btn.on { background: var(--chip); color: var(--accent); border-color: var(--accent); }
+.done-btn.live { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.md p, .md ul { margin: 6px 0; } .md ul { padding-left: 18px; } .md li { margin: 3px 0; }
+.md-h { font-size: 14px; margin: 14px 0 4px; }
+.err { color: var(--danger); }
+.thinking { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite alternate; flex: none; }
+@keyframes pulse { from { opacity: .25; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Training Log</h1>
+  <nav>
+    <button data-tab="today" class="on">Today</button>
+    <button data-tab="log">History</button>
+    <button data-tab="progress">Progress</button>
+    <button data-tab="plan">Plan</button>
+    <button data-tab="claude">Claude</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-today"><div id="today"></div></section>
+
+  <section id="tab-log" class="hidden">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <span class="muted" id="count"></span>
+      <button class="btn primary" id="new">+ Log session</button>
+    </div>
+    <div id="editor" class="panel hidden"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="tab-progress" class="hidden">
+    <div class="panel">
+      <div class="row"><label>Exercise <select id="exsel"></select></label>
+        <label>Metric <select id="metric">
+          <option value="e1rm">Estimated 1RM (kg)</option>
+          <option value="top">Top weight (kg)</option>
+          <option value="vol">Volume (kg x reps)</option>
+        </select></label></div>
+      <div id="chart" style="margin-top:14px"></div>
+      <div id="extable" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="tab-plan" class="hidden">
+    <div class="panel"><h2>Profile &amp; goals</h2>
+      <p class="muted" style="margin-top:0">Age, experience, goals, injuries, schedule, equipment. Claude reads this.</p>
+      <textarea id="profile" style="min-height:160px"></textarea></div>
+    <div class="panel"><h2>Current program</h2>
+      <textarea id="program" style="min-height:220px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="saveplan">Save</button></div></div>
+  </section>
+
+  <section id="tab-claude" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h2 style="margin:0">SUMMARY.md</h2>
+        <button class="btn primary" id="copy">Copy for Claude</button>
+      </div>
+      <p class="muted" style="margin-top:0">Paste this into your claude.ai Personal Trainer project, or run <code>claude</code> in
+        <code>~/Sites/training</code>. It reads the files directly.</p>
+      <pre id="summary"></pre>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<div id="timer">
+  <div class="bar" id="t-bar" style="width:0"></div>
+  <div class="clock" id="t-clock">1:30</div>
+  <button class="btn primary" id="t-start">Start rest</button>
+  <button class="btn" id="t-plus">+15s</button>
+  <select id="t-presets" title="Rest length"></select>
+  <div class="lbl" id="t-lbl">Rest timer: tap ⏱ on a set to time the rest after it</div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sessions = [];
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
+async function api(path, opts) { const r = await fetch(path, opts); if (!r.ok) throw new Error((await r.json()).error || r.status); return r; }
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  if (name === "today") loadToday(); else clearTimeout(pollTimer);
+  if (name === "progress") renderProgress();
+  if (name === "plan") loadPlan();
+  if (name === "claude") loadSummary();
+}
+
+const mmss = sec => { sec = Math.round(Math.abs(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
+// Rest and warm-up guidance carried on plan exercises: rest_s (between sets),
+// rest_next_s (after the last set, before the next exercise), warmup [{weight_kg, reps}], warmup_must.
+const restWarm = e => {
+  const r = [e.rest_s && "rest " + mmss(e.rest_s) + " between sets", e.rest_next_s && mmss(e.rest_next_s) + " before the next exercise"].filter(Boolean).join(" · ");
+  const w = e.warmup && e.warmup.length ? (e.warmup_must ? "<strong>Warm up:</strong> " : "Warm-up (optional): ") + e.warmup.map(s => (s.weight_kg != null ? s.weight_kg + " kg" : "no weight") + " × " + s.reps).join(", ") : "";
+  return [r, w].filter(Boolean).map(x => `<div class="cue">${x}</div>`).join("");
+};
+const fmtSet = s => (s.weight_kg != null ? s.weight_kg : "BW") + "×" + (s.reps ?? "?") + (s.rpe != null ? " @" + s.rpe : "") + (s.rest_s ? " · rest " + mmss(s.rest_s) : "");
+
+// Rest timer. Counts down from the chosen target, then keeps counting into
+// overtime until stopped or the next set's ⏱ is tapped. Uses wall-clock time so a
+// locked phone screen doesn't drift it. The actual rest is saved on the set as rest_s.
+const timer = { target: 90, startedAt: null, extra: 0, set: null, label: "", beeped: false, tick: null, onChange: null };
+try { timer.target = +localStorage.getItem("restTarget") || 90; } catch {}
+let audio;
+function beep() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, .5].forEach(t => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.25, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .2);
+      o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .2);
+    });
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+const elapsed = () => timer.startedAt ? (Date.now() - timer.startedAt) / 1000 : 0;
+function stopTimer() {
+  if (!timer.startedAt) return;
+  if (timer.set) timer.set.rest_s = Math.round(elapsed());
+  timer.startedAt = null; timer.set = null; clearInterval(timer.tick);
+  drawTimer(); timer.onChange && timer.onChange();
+}
+function startTimer(set, label, target) {
+  stopTimer();
+  if (target) timer.target = target;  // per-exercise rest from the plan; the saved preset is untouched
+  // Unlock audio on the user's tap so the end beep can play later.
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  Object.assign(timer, { startedAt: Date.now(), extra: 0, set: set || null, label: label || "", beeped: false });
+  timer.tick = setInterval(drawTimer, 250); drawTimer(); timer.onChange && timer.onChange();
+}
+function drawTimer() {
+  const total = timer.target + timer.extra, left = total - elapsed(), running = !!timer.startedAt;
+  if (running && left <= 0 && !timer.beeped) { timer.beeped = true; beep(); }
+  const clock = $("#t-clock");
+  clock.textContent = running ? (left < 0 ? "+" : "") + mmss(left) : mmss(timer.target);
+  clock.classList.toggle("over", running && left < 0);
+  $("#t-bar").style.width = running ? Math.min(100, elapsed() / total * 100) + "%" : "0";
+  $("#t-start").textContent = running ? "Stop" : "Start rest";
+  $("#t-lbl").textContent = running ? "Resting" + (timer.label ? " after " + timer.label : "") + (left < 0 ? ": time's up" : "")
+                                    : "Rest timer: tap ⏱ on a set to time the rest after it";
+  document.title = running ? (left < 0 ? "+" : "") + mmss(left) + " rest" : "Training Log";
+  const sel = $("#t-presets");
+  if (document.activeElement !== sel) {
+    const opts = [...new Set([60, 90, 120, 150, 180, 240, timer.target])].sort((a, b) => a - b);
+    sel.innerHTML = opts.map(v => `<option value="${v}" ${v === timer.target ? "selected" : ""}>${mmss(v)}</option>`).join("");
+  }
+}
+$("#t-start").onclick = () => timer.startedAt ? stopTimer() : startTimer();
+$("#t-plus").onclick = () => { if (timer.startedAt) { timer.extra += 15; timer.beeped = elapsed() >= timer.target + timer.extra; } else timer.target += 15; drawTimer(); };
+$("#t-presets").onchange = ev => { timer.target = +ev.target.value; try { localStorage.setItem("restTarget", timer.target); } catch {} drawTimer(); };
+drawTimer();
+const e1rm = (w, r) => (!w || !r || r > 12) ? null : (r === 1 ? w : Math.round(w * (1 + r / 30) * 10) / 10);
+
+async function load() {
+  sessions = await (await api("/api/sessions")).json();
+  $("#count").textContent = sessions.length + " sessions";
+  $("#list").innerHTML = sessions.slice().reverse().map(s => `
+    <div class="panel session" data-id="${esc(s.id)}">
+      <div class="top"><strong>${esc(s.date)}${s.title ? " · " + esc(s.title) : ""}</strong>
+        <span class="muted">${[s.duration_min && s.duration_min + " min", s.bodyweight_kg && s.bodyweight_kg + " kg", s.energy && "energy " + s.energy + "/5"].filter(Boolean).join(" · ")}</span></div>
+      ${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ""}
+      <ul>${s.exercises.map(e => `<li><strong>${esc(e.name)}</strong> <span class="muted">${e.sets.map(fmtSet).join(", ")}</span></li>`).join("")}</ul>
+    </div>`).join("") || `<div class="panel muted">No sessions yet.</div>`;
+  document.querySelectorAll(".session").forEach(el => el.onclick = () => edit(sessions.find(s => s.id === el.dataset.id)));
+}
+
+const exNames = () => [...new Set(sessions.flatMap(s => s.exercises.map(e => e.name)))].sort();
+
+function edit(s) {
+  const today = new Date().toISOString().slice(0, 10);
+  s = s ? JSON.parse(JSON.stringify(s)) : { date: today, title: "", exercises: [{ name: "", sets: [{ reps: 10 }, { reps: 10 }, { reps: 10 }], notes: "" }] };
+  const ed = $("#editor");
+  ed.classList.remove("hidden");
+  ed.innerHTML = `
+    <h2>${s.id ? "Edit session" : "New session"}</h2>
+    <div class="row">
+      <label>Date <input type="date" id="f-date" value="${esc(s.date)}"></label>
+      <label style="flex:1;min-width:140px">Title <input id="f-title" placeholder="e.g. Push A" value="${esc(s.title)}"></label>
+      <label>Minutes <input type="number" id="f-dur" value="${esc(s.duration_min)}"></label>
+      <label>Bodyweight kg <input type="number" step="0.1" id="f-bw" value="${esc(s.bodyweight_kg)}"></label>
+      <label>Energy 1–5 <input type="number" min="1" max="5" id="f-en" value="${esc(s.energy)}"></label>
+    </div>
+    <label style="margin-top:10px">Notes (sleep, pain, how it felt) <textarea id="f-notes">${esc(s.notes)}</textarea></label>
+    <datalist id="exlist">${exNames().map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    <div id="exs"></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <button class="btn" id="addex">+ Exercise</button>
+      <div class="row">
+        ${s.id ? `<button class="btn danger" id="del">Delete</button>` : ""}
+        <button class="btn" id="cancel">Cancel</button>
+        <button class="btn primary" id="save">Save</button>
+      </div>
+    </div>`;
+  const drawEx = () => {
+    $("#exs").innerHTML = s.exercises.map((e, i) => `
+      <div class="ex" data-i="${i}">
+        <div class="row">
+          <label style="flex:1;min-width:180px">Exercise <input list="exlist" class="x-name" value="${esc(e.name)}"></label>
+          <button class="link x-rm" title="Remove exercise">✕</button>
+        </div>
+        <div class="sets"><span class="muted">#</span><span class="muted">kg</span><span class="muted">reps</span><span class="muted">RPE</span><span class="muted">rest</span><span></span>
+          ${e.sets.map((st, j) => `<span class="muted">${j + 1}</span>
+            <input type="number" step="0.5" class="s-w" data-j="${j}" value="${esc(st.weight_kg)}">
+            <input type="number" class="s-r" data-j="${j}" value="${esc(st.reps)}">
+            <input type="number" step="0.5" class="s-p" data-j="${j}" value="${esc(st.rpe)}">
+            <button class="s-rest ${timer.set === st ? "live" : ""}" data-j="${j}" title="Start rest timer after this set">${timer.set === st ? "resting" : st.rest_s ? mmss(st.rest_s) : "⏱"}</button>
+            <button class="link s-rm" data-j="${j}">✕</button>`).join("")}
+        </div>
+        <div class="row"><button class="link s-add">+ set</button>
+          <input class="x-notes" style="flex:1" placeholder="notes (tempo, grip, pain…)" value="${esc(e.notes)}"></div>
+      </div>`).join("");
+    document.querySelectorAll(".ex").forEach(el => {
+      const e = s.exercises[+el.dataset.i];
+      el.querySelector(".x-name").oninput = ev => e.name = ev.target.value;
+      el.querySelector(".x-notes").oninput = ev => e.notes = ev.target.value;
+      el.querySelector(".x-rm").onclick = () => { s.exercises.splice(+el.dataset.i, 1); drawEx(); };
+      el.querySelector(".s-add").onclick = () => { const { rest_s, ...prev } = e.sets[e.sets.length - 1] || {}; e.sets.push(prev); drawEx(); };
+      el.querySelectorAll(".s-rest").forEach(b => b.onclick = () => {
+        const st = e.sets[+b.dataset.j];
+        if (timer.set === st) return stopTimer();
+        startTimer(st, (e.name || "set") + " set " + (+b.dataset.j + 1));
+      });
+      el.querySelectorAll(".s-rm").forEach(b => b.onclick = () => { e.sets.splice(+b.dataset.j, 1); drawEx(); });
+      [["s-w", "weight_kg"], ["s-r", "reps"], ["s-p", "rpe"]].forEach(([c, k]) =>
+        el.querySelectorAll("." + c).forEach(inp => inp.oninput = () => e.sets[+inp.dataset.j][k] = inp.value));
+    });
+  };
+  drawEx();
+  timer.onChange = drawEx;
+  $("#addex").onclick = () => { s.exercises.push({ name: "", sets: [{ reps: 10 }, { reps: 10 }, { reps: 10 }], notes: "" }); drawEx(); };
+  $("#cancel").onclick = () => ed.classList.add("hidden");
+  if (s.id) $("#del").onclick = async () => {
+    if (!confirm("Delete this session?")) return;
+    await api("/api/sessions/" + s.id, { method: "DELETE" }); ed.classList.add("hidden"); load(); toast("Deleted");
+  };
+  $("#save").onclick = async () => {
+    if (timer.set) stopTimer();
+    Object.assign(s, { date: $("#f-date").value, title: $("#f-title").value, duration_min: $("#f-dur").value,
+      bodyweight_kg: $("#f-bw").value, energy: $("#f-en").value, notes: $("#f-notes").value });
+    try { await api("/api/sessions", { method: "POST", body: JSON.stringify(s) }); }
+    catch (err) { return toast("Error: " + err.message); }
+    ed.classList.add("hidden"); load(); toast("Saved");
+  };
+  ed.scrollIntoView({ behavior: "smooth" });
+}
+$("#new").onclick = () => edit(null);
+
+function renderProgress() {
+  const sel = $("#exsel"), cur = sel.value, names = exNames();
+  sel.innerHTML = names.map(n => `<option>${esc(n)}</option>`).join("");
+  if (names.includes(cur)) sel.value = cur;
+  const name = sel.value, metric = $("#metric").value;
+  const pts = [];
+  sessions.forEach(s => s.exercises.filter(e => e.name === name && e.sets.length).forEach(e => {
+    const e1 = Math.max(0, ...e.sets.map(st => e1rm(st.weight_kg, st.reps) || 0));
+    const top = Math.max(0, ...e.sets.map(st => st.weight_kg || 0));
+    const vol = e.sets.reduce((a, st) => a + (st.weight_kg || 0) * (st.reps || 0), 0);
+    pts.push({ date: s.date, sets: e.sets, v: metric === "e1rm" ? e1 : metric === "top" ? top : vol });
+  }));
+  if (!pts.length) { $("#chart").innerHTML = `<p class="muted">Log some sessions to see progress.</p>`; $("#extable").innerHTML = ""; return; }
+  const W = 900, H = 260, P = 40, vs = pts.map(p => p.v);
+  let lo = Math.min(...vs), hi = Math.max(...vs); if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * .1; lo -= pad; hi += pad;
+  const x = i => pts.length === 1 ? W / 2 : P + i * (W - 2 * P) / (pts.length - 1);
+  const y = v => H - P + 10 - (v - lo) / (hi - lo) * (H - P - 10);
+  const ticks = [0, .5, 1].map(t => lo + t * (hi - lo));
+  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(name)} progress">
+    ${ticks.map(t => `<line x1="${P}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="4" y="${y(t) + 4}">${Math.round(t)}</text>`).join("")}
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts.map((p, i) => x(i) + "," + y(p.v)).join(" ")}"/>
+    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)"><title>${p.date}: ${Math.round(p.v * 10) / 10}</title></circle>`).join("")}
+    <text x="${P}" y="${H - 6}">${pts[0].date}</text><text x="${W - 10}" y="${H - 6}" text-anchor="end">${pts[pts.length - 1].date}</text>
+  </svg>`;
+  $("#extable").innerHTML = `<table><tr><th>Date</th><th>Sets</th><th>Value</th></tr>${pts.slice().reverse().map(p =>
+    `<tr><td>${p.date}</td><td>${p.sets.map(fmtSet).join(", ")}</td><td>${Math.round(p.v * 10) / 10}</td></tr>`).join("")}</table>`;
+}
+$("#exsel").onchange = renderProgress; $("#metric").onchange = renderProgress;
+
+async function loadPlan() {
+  $("#profile").value = await (await api("/api/profile")).text();
+  $("#program").value = await (await api("/api/program")).text();
+}
+$("#saveplan").onclick = async () => {
+  await api("/api/profile", { method: "PUT", body: $("#profile").value });
+  await api("/api/program", { method: "PUT", body: $("#program").value });
+  toast("Saved");
+};
+
+async function loadSummary() { $("#summary").textContent = await (await api("/api/summary")).text(); }
+$("#copy").onclick = async () => {
+  const text = "Here is my training data. Review it and recommend changes to my training.\n\n" + $("#summary").textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast("Copied");
+};
+
+// ---------- Today: plan -> live session -> finish -> Claude's review ----------
+let cur = null, plan = null, pollTimer = null, saveTimer = null;
+const md = text => {
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
+  let html = "", inList = false;
+  for (const line of String(text || "").split("\n")) {
+    const li = line.match(/^\s*[-*] (.*)/), h = line.match(/^(#{1,4}) (.*)/);
+    if (!li && inList) { html += "</ul>"; inList = false; }
+    if (h) html += `<h3 class="md-h">${inline(h[2])}</h3>`;
+    else if (li) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(li[1])}</li>`; }
+    else if (line.trim()) html += `<p>${inline(line)}</p>`;
+  }
+  return html + (inList ? "</ul>" : "");
+};
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+
+async function loadToday() {
+  [cur, plan] = await Promise.all([api("/api/current").then(r => r.json()), api("/api/next").then(r => r.json())]);
+  renderToday();
+}
+function saveCurrent(now) {
+  clearTimeout(saveTimer);
+  const go = () => api("/api/current", { method: "PUT", body: JSON.stringify(cur) }).catch(() => toast("Couldn't save. Check connection"));
+  if (now) go(); else saveTimer = setTimeout(go, 600);
+}
+function renderToday() {
+  timer.onChange = cur ? () => { saveCurrent(); renderToday(); } : null;
+  const el = $("#today");
+  if (!cur) {
+    el.innerHTML = (plan ? `
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div><h2 style="margin:0">Next: ${esc(plan.title)}</h2>
+            <div class="muted">${plan.for_date ? "Planned for " + esc(plan.for_date) : ""}</div></div>
+          <button class="btn primary big" id="start">Start session</button>
+        </div>
+        ${plan.focus ? `<p style="margin:12px 0 4px"><strong>Focus:</strong> ${esc(plan.focus)}</p>` : ""}
+        <ul class="plan">${plan.exercises.map(e => `<li><strong>${esc(e.name)}</strong>
+          <span class="muted">${e.sets.map(fmtSet).join(", ")}</span>${e.notes ? `<div class="cue">${esc(e.notes)}</div>` : ""}${restWarm(e)}</li>`).join("")}</ul>
+      </div>` : `<div class="panel"><h2>No plan yet</h2><button class="btn primary" id="start">Start empty session</button></div>`)
+      + `<div class="panel" id="review"><h2>Last session review</h2><div class="muted">Loading…</div></div>`;
+    $("#start").onclick = () => {
+      cur = { date: todayISO(), started_at: Date.now(), title: plan ? plan.title : "Session", notes: "", energy: "",
+        exercises: (plan ? plan.exercises : []).map(e => ({ name: e.name, cue: e.notes || "", notes: "",
+          rest_s: e.rest_s || null, rest_next_s: e.rest_next_s || null, warmup: e.warmup || null, warmup_must: !!e.warmup_must,
+          sets: e.sets.map(st => ({ weight_kg: st.weight_kg, reps: st.reps ?? 10, target_kg: st.weight_kg, done: false })) })) };
+      saveCurrent(true); renderToday();
+    };
+    loadReview();
+    return;
+  }
+  const done = cur.exercises.reduce((a, e) => a + e.sets.filter(s => s.done).length, 0);
+  const total = cur.exercises.reduce((a, e) => a + e.sets.length, 0);
+  el.innerHTML = `
+    <div class="panel live-head">
+      <div><h2 style="margin:0">${esc(cur.title)}</h2>
+        <div class="muted"><span id="elapsed"></span> · ${done}/${total} sets</div></div>
+      <button class="btn primary big" id="finish">Finish</button>
+    </div>
+    <datalist id="exlist2">${exNames().map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+    ${cur.exercises.map((e, i) => `
+      <div class="panel lex ${e.sets.length && e.sets.every(s => s.done) ? "complete" : ""}" data-i="${i}">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          ${e.name ? `<h2 style="margin:0">${esc(e.name)}</h2>` : `<input class="l-name" list="exlist2" placeholder="Exercise name" style="flex:1">`}
+          <button class="link l-rm" title="Remove exercise">✕</button>
+        </div>
+        ${e.cue ? `<div class="cue">${esc(e.cue)}</div>` : ""}${restWarm(e)}
+        <div class="lsets">
+          <span class="muted">#</span><span class="muted">kg</span><span class="muted">reps</span><span class="muted">RPE</span><span></span>
+          ${e.sets.map((st, j) => `
+            <span class="muted">${j + 1}</span>
+            <input type="number" inputmode="decimal" step="0.5" class="l-w" data-j="${j}" value="${esc(st.weight_kg)}">
+            <input type="number" inputmode="numeric" class="l-r" data-j="${j}" value="${esc(st.reps)}">
+            <input type="number" inputmode="decimal" step="0.5" class="l-p" data-j="${j}" value="${esc(st.rpe)}" placeholder="–">
+            <button class="done-btn ${st.done ? "on" : ""} ${timer.set === st ? "live" : ""}" data-j="${j}">
+              ${timer.set === st ? "resting" : st.done ? "✓" + (st.rest_s ? " " + mmss(st.rest_s) : "") : "Done"}</button>`).join("")}
+        </div>
+        <div class="row"><button class="link l-add">+ set</button>
+          <input class="l-notes" style="flex:1" placeholder="notes (felt easy, shoulder twinge…)" value="${esc(e.notes)}"></div>
+      </div>`).join("")}
+    <div class="row" style="margin-bottom:16px"><button class="btn" id="l-addex">+ Add exercise</button></div>
+    <div class="panel">
+      <div class="row"><label>Energy 1–5 <input type="number" min="1" max="5" id="l-energy" value="${esc(cur.energy)}"></label>
+        <label>Bodyweight kg <input type="number" step="0.1" id="l-bw" value="${esc(cur.bodyweight_kg)}"></label></div>
+      <label style="margin-top:10px">Session notes (sleep, how you felt, anything odd)<textarea id="l-notes">${esc(cur.notes)}</textarea></label>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <button class="btn danger" id="discard">Discard session</button>
+        <button class="btn primary" id="finish2">Finish session</button></div>
+    </div>`;
+  const tickElapsed = () => { const e = $("#elapsed"); if (e) e.textContent = mmss((Date.now() - cur.started_at) / 1000) + " elapsed"; };
+  tickElapsed(); clearInterval(renderToday.t); renderToday.t = setInterval(tickElapsed, 1000);
+  document.querySelectorAll(".lex").forEach(box => {
+    const e = cur.exercises[+box.dataset.i];
+    const nm = box.querySelector(".l-name"); if (nm) nm.onchange = () => { e.name = nm.value.trim(); saveCurrent(); renderToday(); };
+    box.querySelector(".l-notes").oninput = ev => { e.notes = ev.target.value; saveCurrent(); };
+    box.querySelector(".l-rm").onclick = () => { if (confirm("Remove " + (e.name || "this exercise") + "?")) { cur.exercises.splice(+box.dataset.i, 1); saveCurrent(); renderToday(); } };
+    box.querySelector(".l-add").onclick = () => { const l = e.sets[e.sets.length - 1] || { reps: 10 }; e.sets.push({ weight_kg: l.weight_kg, reps: l.reps, done: false }); saveCurrent(); renderToday(); };
+    [["l-w", "weight_kg"], ["l-r", "reps"], ["l-p", "rpe"]].forEach(([c, k]) =>
+      box.querySelectorAll("." + c).forEach(inp => inp.oninput = () => { e.sets[+inp.dataset.j][k] = inp.value; saveCurrent(); }));
+    box.querySelectorAll(".done-btn").forEach(b => b.onclick = () => {
+      const j = +b.dataset.j, st = e.sets[j];
+      if (timer.set === st) return stopTimer();          // tap "resting" to end the rest early
+      if (st.done) { st.done = false; delete st.rest_s; saveCurrent(true); return renderToday(); }
+      st.done = true; saveCurrent(true);
+      startTimer(st, e.name + " set " + (j + 1), j === e.sets.length - 1 ? e.rest_next_s : e.rest_s);  // re-renders via timer.onChange
+    });
+  });
+  $("#l-addex").onclick = () => { cur.exercises.push({ name: "", cue: "", notes: "", sets: [0, 1, 2].map(() => ({ reps: 10, done: false })) }); saveCurrent(); renderToday(); };
+  $("#l-energy").oninput = ev => { cur.energy = ev.target.value; saveCurrent(); };
+  $("#l-bw").oninput = ev => { cur.bodyweight_kg = ev.target.value; saveCurrent(); };
+  $("#l-notes").oninput = ev => { cur.notes = ev.target.value; saveCurrent(); };
+  $("#discard").onclick = async () => {
+    if (!confirm("Discard this session? Nothing will be saved.")) return;
+    if (timer.startedAt) stopTimer();
+    await api("/api/current", { method: "DELETE" }); cur = null; clearInterval(renderToday.t); renderToday();
+  };
+  $("#finish").onclick = $("#finish2").onclick = finishSession;
+}
+async function finishSession() {
+  const undone = cur.exercises.reduce((a, e) => a + e.sets.filter(s => !s.done).length, 0);
+  if (!confirm(undone ? `${undone} set(s) not marked done. They won't be saved. Finish anyway?` : "Finish session and send it to Claude for review?")) return;
+  if (timer.startedAt) stopTimer();
+  clearTimeout(saveTimer);  // a pending autosave would recreate current.json after the finish
+  const skipped = cur.exercises.filter(e => e.name && !e.sets.some(s => s.done)).map(e => e.name);
+  const session = {
+    date: cur.date, title: cur.title, energy: cur.energy, bodyweight_kg: cur.bodyweight_kg,
+    duration_min: Math.round((Date.now() - cur.started_at) / 60000),
+    notes: [cur.notes.trim(), skipped.length ? "Skipped: " + skipped.join(", ") + "." : ""].filter(Boolean).join(" "),
+    exercises: cur.exercises.filter(e => e.name && e.sets.some(s => s.done)).map(e => ({
+      name: e.name, notes: [e.notes, ...e.sets.filter(s => s.done && s.target_kg != null && +s.weight_kg !== +s.target_kg)
+        .slice(0, 1).map(() => "plan was " + e.sets.map(s => s.target_kg).join("/") + " kg")].filter(Boolean).join("; "),
+      sets: e.sets.filter(s => s.done).map(({ weight_kg, reps, rpe, rest_s }) => ({ weight_kg, reps, rpe, rest_s })) })),
+  };
+  let saved;
+  try { saved = await (await api("/api/finish", { method: "POST", body: JSON.stringify(session) })).json(); }
+  catch (err) { return toast("Error: " + err.message); }
+  cur = null; clearInterval(renderToday.t); toast("Session saved"); load(); renderToday();
+}
+async function loadReview(force) {
+  clearTimeout(pollTimer);
+  const box = $("#review"); if (!box) return;
+  let a;
+  try { a = force ? await (await api("/api/analysis/" + force, { method: "POST" })).json() : await (await api("/api/analysis")).json(); }
+  catch { box.innerHTML = `<h2>Last session review</h2><div class="muted">Couldn't load.</div>`; return; }
+  if (!a) { box.innerHTML = `<h2>Last session review</h2><div class="muted">No sessions yet.</div>`; return; }
+  const head = `<h2>Review of ${esc(a.id)}</h2>`;
+  if (a.status === "done") box.innerHTML = head + `<div class="md">${md(a.markdown)}</div>
+    <button class="link" id="rerun">Re-run analysis</button>`;
+  else if (a.status === "running") {
+    box.innerHTML = head + `<div class="thinking"><span class="dot"></span> Claude is analysing your session and planning the next one. This takes a minute or two.</div>`;
+    pollTimer = setTimeout(async () => {
+      const r = await (await api("/api/analysis/" + a.id)).json();
+      if (r.status !== "running") { await loadToday(); if (r.status === "done") toast("Next session planned"); } else loadReview();
+    }, 5000);
+  } else if (a.status === "failed") box.innerHTML = head + `<p class="err">Analysis failed.</p><pre>${esc(a.error)}</pre>
+    <button class="btn" id="rerun">Try again</button>`;
+  else if (a.status === "unavailable") box.innerHTML = head + `<p class="muted">Claude Code CLI isn't installed or logged in on this Mac, so automatic
+    analysis is off. Meanwhile, open Claude in <code>~/Sites/training</code> and say <em>"analyse my last session"</em>.</p>
+    <button class="btn" id="rerun">Check again</button>`;
+  else box.innerHTML = head + `<p class="muted">Not analysed yet.</p><button class="btn primary" id="rerun">Analyse with Claude</button>`;
+  const rr = $("#rerun"); if (rr) rr.onclick = () => loadReview(a.id);
+}
+
+load().then(loadToday);
+</script>
+</body>
+</html>
