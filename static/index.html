@@ -2,182 +2,522 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Training Log</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <style>
+/* Colours come from competition weight plates: blue leads, yellow marks the pace, red and green only mean behind and ahead. */
 :root {
-  --bg: #f6f5f2; --panel: #fff; --ink: #1c1c1a; --muted: #6b6a66; --line: #e3e1dc;
-  --accent: #2f6f4f; --accent-ink: #fff; --danger: #b3261e; --chip: #eef3ef;
+  color-scheme: light dark;
+  --bg: #edf0f4; --panel: #fff; --ink: #12161c; --muted: #566070; --line: #dbe0e8; --field: #f4f6f9;
+  --accent: #1746c7; --accent-ink: #fff; --chip: #e3eafc; --danger: #b92d1c; --good: #0b7a42;
+  --plate: #1746c7; --pace: #ffc21a;
+  --display: "DIN Alternate", "Avenir Next", system-ui, sans-serif;
+  --tabs: calc(58px + env(safe-area-inset-bottom));
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #151614; --panel: #1e1f1d; --ink: #ecebe7; --muted: #9a9892; --line: #2f302d;
-          --accent: #6cc39a; --accent-ink: #0f1a14; --danger: #f28b82; --chip: #233129; }
+  :root { --bg: #0e1116; --panel: #191d24; --ink: #eef1f5; --muted: #9ba5b3; --line: #2b313b; --field: #11151b;
+          --accent: #8aabff; --accent-ink: #0e1116; --chip: #222d49; --danger: #ff8d7c; --good: #55cf93; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink);
-       font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-header { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--line);
-         background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
-header h1 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
-nav { display: flex; gap: 4px; }
-nav button { background: none; border: 0; color: var(--muted); padding: 6px 10px; border-radius: 8px; font: inherit; cursor: pointer; }
-nav button.on { background: var(--chip); color: var(--ink); font-weight: 600; }
-main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent; }
+main { max-width: 720px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(var(--tabs) + 24px) max(16px, env(safe-area-inset-left)); }
+body.resting main { padding-bottom: calc(var(--tabs) + 100px); }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: 34px; letter-spacing: -.01em; }
+h2 { font-size: 21px; margin: 0 0 8px; }
+.page-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 0 2px 16px; }
+.sub { color: var(--muted); font-size: 15px; }
+.panel { background: var(--panel); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 9px; min-width: 0; }
-textarea { width: 100%; min-height: 70px; resize: vertical; }
-input[type=number] { width: 78px; }
-button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-button.danger { color: var(--danger); }
-button.link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; padding: 2px 6px; }
-h2 { font-size: 15px; margin: 0 0 12px; }
+.between { justify-content: space-between; } .center { align-items: center; }
 .muted { color: var(--muted); }
-.session { cursor: pointer; }
-.session:hover { border-color: var(--accent); }
-.session .top { display: flex; justify-content: space-between; gap: 10px; }
-.session ul { margin: 8px 0 0; padding-left: 18px; }
-.ex { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
-.sets { display: grid; grid-template-columns: 28px repeat(3, 84px) 64px 28px; gap: 6px; align-items: center; margin: 8px 0; font-size: 13px; }
-.sets input { width: 100%; }
 .hidden { display: none !important; }
-pre { white-space: pre-wrap; font: 12.5px/1.5 ui-monospace, Menlo, monospace; margin: 0; max-height: 65vh; overflow: auto; }
-svg text { fill: var(--muted); font-size: 11px; }
-.s-rest { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--muted);
-  border-radius: 8px; padding: 6px 4px; cursor: pointer; white-space: nowrap; }
-.s-rest.live { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-#timer { position: fixed; bottom: 0; left: 0; right: 0; z-index: 3; background: var(--panel); border-top: 1px solid var(--line);
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-#timer .clock { font: 600 28px/1 ui-monospace, Menlo, monospace; min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
-#timer .clock.over { color: var(--danger); }
-#timer .bar { position: absolute; top: -1px; left: 0; height: 3px; background: var(--accent); transition: width .25s linear; }
-#timer .presets button.on { background: var(--chip); font-weight: 600; }
-@media (max-width: 600px) { #timer .lbl { display: none; } #timer { flex-wrap: nowrap; gap: 8px; } #timer .clock { font-size: 24px; min-width: 76px; } }
-#timer .lbl { font-size: 12px; color: var(--muted); width: 100%; text-align: center; margin-top: -4px; }
-main { padding-bottom: 120px; }
-.toast { bottom: 90px; }
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
-  padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
-.toast.show { opacity: 1; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-td, th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
-.big { padding: 10px 18px; font-size: 16px; }
-.plan { margin: 10px 0 0; padding-left: 18px; } .plan li { margin: 6px 0; }
-.cue { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.live-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.lex.complete { opacity: .6; }
-.lsets { display: grid; grid-template-columns: 22px 1fr 1fr 1fr 92px; gap: 8px; align-items: center; margin: 10px 0; font-size: 13px; max-width: 460px; }
-.lsets input { width: 100%; font-size: 16px; padding: 9px 8px; }
-.done-btn { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
-  border-radius: 10px; padding: 10px 6px; cursor: pointer; white-space: nowrap; }
-.done-btn.on { background: var(--chip); color: var(--accent); border-color: var(--accent); }
-.done-btn.live { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.md p, .md ul { margin: 6px 0; } .md ul { padding-left: 18px; } .md li { margin: 3px 0; }
-.md-h { font-size: 14px; margin: 14px 0 4px; }
+label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 10px; min-width: 0; }
+textarea { width: 100%; min-height: 84px; resize: vertical; }
+input[type=number] { width: 88px; font-variant-numeric: tabular-nums; }
+input[type=date], input[type=time] { min-height: 44px; -webkit-appearance: none; appearance: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+.btn { border: 0; background: var(--chip); color: var(--ink); min-height: 44px; padding: 9px 16px; border-radius: 12px; font-weight: 600; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); }
+.btn.danger { background: none; color: var(--danger); }
+.btn.big { width: 100%; min-height: 54px; font-size: 18px; border-radius: 15px; }
+.btn:active, .goal-card:active { opacity: .8; }
+.btn:disabled { opacity: .5; }
+button.link { background: none; border: 0; color: var(--accent); min-height: 44px; padding: 6px 4px; font-weight: 600; }
+button.x { color: var(--muted); min-width: 44px; font-weight: 400; }
+
+/* Tabs */
+nav { position: fixed; z-index: 4; bottom: 0; left: 0; right: 0; height: var(--tabs); padding: 0 8px env(safe-area-inset-bottom);
+  background: var(--panel); border-top: 1px solid var(--line); display: flex; justify-content: center; }
+nav button { flex: 1; max-width: 130px; background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 600; padding: 7px 0 0;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav button.on { color: var(--accent); }
+nav button:focus-visible { outline-offset: -4px; }
+
+/* Goal */
+.goal-card { display: block; width: 100%; text-align: left; border: 0; background: var(--plate); color: #fff; border-radius: 22px; padding: 18px 20px 20px; margin-bottom: 14px; }
+.goal-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 600; }
+.pill { background: #fff; color: #12161c; border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.pill i { font-style: normal; margin-right: 5px; } .pill.behind i { color: #b92d1c; } .pill.ahead i, .pill.done i, .pill.on_pace i { color: #0b7a42; }
+.goal-num { font: 700 84px/1 var(--display); letter-spacing: -.02em; margin: 10px 0 12px; }
+.goal-num small { font: 500 18px/1 -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0; margin-left: 8px; }
+.meter { position: relative; height: 14px; border-radius: 7px; background: #4a70db; margin: 4px 0 14px; }
+.meter b { position: absolute; inset: 0 auto 0 0; background: #fff; border-radius: 7px; min-width: 14px; }
+.meter i { position: absolute; top: -5px; bottom: -5px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--pace); box-shadow: 0 0 0 2px var(--plate); }
+.goal-foot { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; font-size: 15px; }
+.key::before { content: ""; display: inline-block; width: 4px; height: 13px; border-radius: 2px; background: var(--pace); margin-right: 7px; vertical-align: -1px; }
+.facts { margin: 0; } .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); }
+.facts div:first-child { border: 0; padding-top: 0; } .facts div:last-child { padding-bottom: 0; }
+.facts dt { color: var(--muted); } .facts dd { margin: 0; font-weight: 600; text-align: right; white-space: nowrap; }
+.days { display: flex; gap: 6px; } .days button { flex: 1; min-width: 0; height: 44px; border-radius: 11px; border: 0; background: var(--field); color: var(--muted); font-weight: 600; font-size: 14px; padding: 0; }
+.days button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.form { display: grid; gap: 16px; }
+
+/* Charts */
+.chart { position: relative; touch-action: pan-y; }
+.chart svg { display: block; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 9px; padding: 6px 10px; font-size: 13px; line-height: 1.35; white-space: nowrap; }
+.tip strong { display: block; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: 9px 8px 9px 0; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; border: 0; } td:first-child { white-space: nowrap; }
+.num { text-align: right; padding-right: 0; }
+summary { cursor: pointer; }
+
+/* Plan and history */
+.plan { list-style: none; margin: 14px 0 0; padding: 0; }
+.plan li { border-top: 1px solid var(--line); }
+.plan summary { list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; min-height: 44px; }
+.plan summary::-webkit-details-marker { display: none; }
+.plan summary strong { font-weight: 600; } .plan summary span { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.plan .more { padding-bottom: 12px; }
+.cue { font-size: 14.5px; color: var(--muted); margin-top: 3px; } .cue strong { color: var(--ink); }
+.month { margin: 22px 2px 10px; display: flex; justify-content: space-between; align-items: baseline; }
+.session { display: block; width: 100%; border: 0; color: inherit; text-align: left; }
+.session .top { display: flex; justify-content: space-between; gap: 10px; }
+.session ul { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14.5px; }
+.session li { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; }
+.session li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.note { margin-top: 5px; font-size: 14.5px; color: var(--muted); }
+
+/* Logging sets */
+.live-head { position: sticky; top: calc(8px + env(safe-area-inset-top)); z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: var(--plate); color: #fff; }
+.live-head h2 { margin: 0; } .live-head .btn { background: #fff; color: #12161c; }
+.live-head .meter { margin: 8px 0 0; height: 6px; } .live-head .meter b { min-width: 0; }
+.lex.complete { opacity: .62; }
+.lsets { display: grid; grid-template-columns: 16px 1fr 1fr 1fr 88px; gap: 8px; align-items: center; margin: 14px 0 6px; font-size: 13px; }
+.lsets input { width: 100%; min-height: 48px; font-size: 18px; font-weight: 600; padding: 8px 4px; text-align: center; }
+.done-btn { border: 0; background: var(--chip); color: var(--ink); font-weight: 600; font-size: 15px; border-radius: 12px; min-height: 48px; padding: 0 4px; white-space: nowrap; }
+.done-btn.on { background: none; color: var(--good); }
+.done-btn.live { background: var(--accent); color: var(--accent-ink); }
+.ex { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.sets { display: grid; grid-template-columns: 14px repeat(3, minmax(0, 1fr)) 60px 32px; gap: 6px; align-items: center; margin: 10px 0; font-size: 13px; }
+.sets input { width: 100%; padding: 9px 4px; text-align: center; } .sets .x { min-width: 0; }
+.s-rest { font-size: 13px; border: 0; background: var(--chip); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 4px; white-space: nowrap; }
+.s-rest.live { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+/* Rest timer: sits on the tabs while a session is being logged */
+#timer { position: fixed; z-index: 3; bottom: calc(var(--tabs) + 8px); left: 0; right: 0; margin: 0 auto; width: min(calc(100% - 20px), 460px); background: var(--ink); color: var(--bg);
+  border-radius: 18px; padding: 12px; display: flex; align-items: center; gap: 8px; overflow: hidden; }
+#timer .clock { font: 700 32px/1 var(--display); flex: 1; min-width: 84px; padding-left: 6px; font-variant-numeric: tabular-nums; }
+#timer .clock.over { color: var(--pace); }
+@media (prefers-color-scheme: dark) { #timer { background: #2b313b; color: var(--ink); } }
+#timer .bar { position: absolute; bottom: 0; left: 0; height: 4px; background: var(--pace); transition: width .25s linear; }
+#timer .btn { padding: 9px 13px; white-space: nowrap; } #timer #t-plus, #timer select { background: transparent; color: inherit; border: 1px solid #8b94a180; }
+#timer select { min-height: 44px; border-radius: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* This week */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 12px; color: var(--muted); }
+.week div { border-radius: 11px; padding: 7px 0 8px; min-width: 0; } .week .now { background: var(--field); }
+.week b { display: block; height: 30px; width: 30px; margin: 5px auto 4px; border-radius: 50%; line-height: 30px; font-size: 14px; color: var(--ink); font-weight: 600; }
+.week .plan-gym b, .week .plan-swim b { box-shadow: inset 0 0 0 1.5px var(--muted); }
+.week .did b { background: var(--plate); color: #fff; } .week .missed b { color: var(--muted); text-decoration: line-through; }
+.week span { display: block; min-height: 16px; line-height: 16px; } .week .did span { color: var(--ink); font-weight: 600; }
+.replan { background: var(--chip); border-radius: 12px; padding: 11px 13px; margin: 14px 0 0; }
+dialog { border: 0; border-radius: 20px; padding: 20px; width: min(92vw, 420px); background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: #0009; }
+
+/* How busy the gym is */
+.busy-num { font: 700 44px/1 var(--display); margin-right: 8px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 92px; margin-top: 16px; border-bottom: 1px solid var(--line); }
+.bars div { flex: 1; min-width: 0; height: 100%; position: relative; }
+.bars b { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 4px 4px 0 0; background: var(--muted); opacity: .55; }
+.bars .now b { background: var(--accent); opacity: 1; }
+.bars i { position: absolute; left: 0; right: 0; height: 3px; margin-bottom: -1px; border-radius: 2px; background: var(--ink); }
+.hours { display: flex; gap: 3px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; } .hours span { flex: 1; min-width: 0; margin-top: 4px; white-space: nowrap; }
+.busy-key::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--ink); margin-right: 7px; vertical-align: 3px; }
+
+/* Settings */
+.switch { flex-direction: row; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 16px; color: var(--ink); min-height: 52px; }
+.switch small { display: block; color: var(--muted); font-size: 13.5px; }
+.switch input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 51px; height: 31px; border-radius: 16px; border: 0; background: #8b94a1; padding: 2px; margin: 0; cursor: pointer; }
+.switch input[type=checkbox]::before { content: ""; display: block; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch input:checked { background: var(--plate); } .switch input:checked::before { transform: translateX(20px); }
+.fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; min-height: 28px; font: 700 21px/1.15 var(--display); }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "+"; color: var(--muted); } .fold[open] > summary::after { content: "–"; } .fold[open] > summary { margin-bottom: 12px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, Menlo, monospace; margin: 0; max-height: 60vh; overflow: auto; }
+.md p, .md ul { margin: 6px 0; } .md ul { padding-left: 20px; } .md li { margin: 5px 0; }
+.md-h { font-size: 17px; margin: 18px 0 4px; }
 .err { color: var(--danger); }
 .thinking { display: flex; gap: 10px; align-items: center; color: var(--muted); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1s ease-in-out infinite alternate; flex: none; }
 @keyframes pulse { from { opacity: .25; } to { opacity: 1; } }
+.toast { position: fixed; z-index: 5; bottom: calc(var(--tabs) + 90px); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); width: max-content; max-width: 88vw;
+  padding: 10px 16px; border-radius: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Training Log</h1>
-  <nav>
-    <button data-tab="today" class="on">Today</button>
-    <button data-tab="log">History</button>
-    <button data-tab="progress">Progress</button>
-    <button data-tab="plan">Plan</button>
-    <button data-tab="claude">Claude</button>
-  </nav>
-</header>
 <main>
   <section id="tab-today"><div id="today"></div></section>
 
-  <section id="tab-log" class="hidden">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
-      <span class="muted" id="count"></span>
-      <button class="btn primary" id="new">+ Log session</button>
+  <section id="tab-goal" class="hidden">
+    <div class="page-head"><h1>Goal</h1></div>
+    <div id="goal"></div>
+  </section>
+
+  <section id="tab-progress" class="hidden">
+    <div class="page-head"><h1>Lifts</h1></div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:18px"><label style="flex:1;min-width:140px">Exercise <select id="exsel"></select></label>
+        <label style="flex:1;min-width:140px">Show <select id="metric">
+          <option value="e1rm">Est. 1RM (kg)</option>
+          <option value="top">Top weight (kg)</option>
+          <option value="vol">Volume (kg × reps)</option>
+        </select></label></div>
+      <div id="chart" class="chart"></div>
+      <div id="extable" style="margin-top:18px"></div>
     </div>
+  </section>
+
+  <section id="tab-log" class="hidden">
+    <div class="page-head"><div><h1>History</h1><span class="sub" id="count"></span></div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn" id="new" style="white-space:nowrap">+ Session</button></div></div>
     <div id="editor" class="panel hidden"></div>
     <div id="list"></div>
   </section>
 
-  <section id="tab-progress" class="hidden">
-    <div class="panel">
-      <div class="row"><label>Exercise <select id="exsel"></select></label>
-        <label>Metric <select id="metric">
-          <option value="e1rm">Estimated 1RM (kg)</option>
-          <option value="top">Top weight (kg)</option>
-          <option value="vol">Volume (kg x reps)</option>
-        </select></label></div>
-      <div id="chart" style="margin-top:14px"></div>
-      <div id="extable" style="margin-top:10px"></div>
-    </div>
-  </section>
-
-  <section id="tab-plan" class="hidden">
-    <div class="panel"><h2>Profile &amp; goals</h2>
-      <p class="muted" style="margin-top:0">Age, experience, goals, injuries, schedule, equipment. Claude reads this.</p>
-      <textarea id="profile" style="min-height:160px"></textarea></div>
-    <div class="panel"><h2>Current program</h2>
-      <textarea id="program" style="min-height:220px"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn primary" id="saveplan">Save</button></div></div>
-  </section>
-
-  <section id="tab-claude" class="hidden">
-    <div class="panel">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px">
-        <h2 style="margin:0">SUMMARY.md</h2>
-        <button class="btn primary" id="copy">Copy for Claude</button>
-      </div>
-      <p class="muted" style="margin-top:0">Paste this into your claude.ai Personal Trainer project, or run <code>claude</code> in
-        <code>~/Sites/training</code>. It reads the files directly.</p>
-      <pre id="summary"></pre>
-    </div>
+  <section id="tab-more" class="hidden">
+    <div class="page-head"><h1>More</h1></div>
+    <div class="panel"><h2>Notifications</h2><div id="push" class="muted">Loading…</div></div>
+    <details class="panel fold" id="planfold"><summary>Profile and program</summary>
+      <div class="form">
+        <label>Profile: goals, injuries, schedule, equipment <textarea id="profile" style="min-height:200px"></textarea></label>
+        <label>Program: weekly split and rules <textarea id="program" style="min-height:240px"></textarea></label>
+        <button class="btn primary" id="saveplan">Save</button>
+      </div></details>
+    <details class="panel fold" id="sumfold"><summary>Summary for Claude</summary>
+      <p class="muted" style="margin-top:0">Paste this into your Personal Trainer project on claude.ai.</p>
+      <button class="btn primary" id="copy" style="margin-bottom:14px">Copy for Claude</button>
+      <pre id="summary"></pre></details>
   </section>
 </main>
-<div class="toast" id="toast"></div>
-<div id="timer">
+<div class="toast" id="toast" role="status"></div>
+<div id="timer" class="hidden">
   <div class="bar" id="t-bar" style="width:0"></div>
   <div class="clock" id="t-clock">1:30</div>
-  <button class="btn primary" id="t-start">Start rest</button>
+  <select id="t-presets" aria-label="Rest length"></select>
   <button class="btn" id="t-plus">+15s</button>
-  <select id="t-presets" title="Rest length"></select>
-  <div class="lbl" id="t-lbl">Rest timer: tap ⏱ on a set to time the rest after it</div>
+  <button class="btn primary" id="t-start">Start</button>
+  <div class="sr" id="t-lbl"></div>
 </div>
+<nav aria-label="Main">
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 8v8M18 8v8M9.5 5.5v13M14.5 5.5v13"/></svg>Today</button>
+  <button data-tab="goal"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4.5 3 4.500H5"/></svg>Goal</button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Lifts</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6"/></svg>History</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>More</button>
+</nav>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let sessions = [];
 
+// ---------- Dates and charts ----------
+const asDate = iso => new Date(iso + "T12:00:00");
+const fmtDate = (iso, opt) => asDate(iso).toLocaleDateString("en-GB", opt || { weekday: "short", day: "numeric", month: "short" });
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+// One data line over time, with an optional dashed reference line. Dragging or hovering reads off values.
+// pts: [{date, v, tip}], o: {ref: {from, to, label}, from, to, min, max, step, end, aria}
+function lineChart(el, pts, o) {
+  const W = Math.max(260, el.clientWidth), H = 220, L = 34, R = 12, T = 20, B = 26;
+  const t = iso => asDate(iso).getTime(), t0 = t(o.from || pts[0].date), t1 = t(o.to || pts[pts.length - 1].date);
+  let lo = o.min, hi = o.max;
+  if (lo == null) {
+    const vs = pts.map(p => p.v), pad = Math.max(1, (Math.max(...vs) - Math.min(...vs)) * .15);
+    lo = Math.max(0, Math.min(...vs) - pad); hi = Math.max(...vs) + pad;
+  }
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].map(k => k * mag).find(s => s >= raw));
+  const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  const x = iso => t1 === t0 ? (W + L - R) / 2 : L + (t(iso) - t0) / (t1 - t0) * (W - L - R);
+  const y = v => H - B - (v - lo) / (hi - lo) * (H - B - T);
+  let path = "";
+  pts.forEach((p, i) => path += (i ? (o.step ? `H${x(p.date)}V` : `L${x(p.date)},`) : `M${x(p.date)},`) + y(p.v));
+  const last = pts[pts.length - 1], month = { month: "short", year: "2-digit" };
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v >= 10000 ? v / 1000 + "K" : v}</text>`).join("")}
+    ${o.ref ? `<line x1="${L}" x2="${W - R}" y1="${y(o.ref.from)}" y2="${y(o.ref.to)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="${W - R}" y="${y(o.ref.to) - 7}" text-anchor="end">${esc(o.ref.label)}</text>` : ""}
+    <line class="cross hidden" y1="${T}" y2="${H - B}" stroke="var(--muted)"/>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle class="mark" cx="${x(last.date)}" cy="${y(last.v)}" r="5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>
+    <text x="${L}" y="${H - 5}">${fmtDate(o.from || pts[0].date, month)}</text>
+    ${t1 > t0 ? `<text x="${W - R}" y="${H - 5}" text-anchor="end">${fmtDate(o.to || last.date, month)}</text>` : ""}
+  </svg><div class="tip hidden"></div>`;
+  const cross = el.querySelector(".cross"), mark = el.querySelector(".mark"), tip = el.querySelector(".tip");
+  const show = p => {
+    cross.setAttribute("x1", x(p.date)); cross.setAttribute("x2", x(p.date));
+    mark.setAttribute("cx", x(p.date)); mark.setAttribute("cy", y(p.v));
+    tip.innerHTML = "<strong></strong><span></span>";
+    tip.firstChild.textContent = p.tip; tip.lastChild.textContent = fmtDate(p.date);
+    cross.classList.remove("hidden"); tip.classList.remove("hidden");
+    tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(p.date) - tip.offsetWidth / 2)) + "px";
+  };
+  el.onpointermove = el.onpointerdown = ev => {
+    const px = ev.clientX - el.getBoundingClientRect().left;
+    show(pts.reduce((a, p) => Math.abs(x(p.date) - px) < Math.abs(x(a.date) - px) ? p : a));
+  };
+  el.onpointerleave = () => { cross.classList.add("hidden"); tip.classList.add("hidden"); mark.setAttribute("cx", x(last.date)); mark.setAttribute("cy", y(last.v)); };
+}
+
+// ---------- Yearly goal ----------
+let goalData;  // undefined: couldn't load, null: not set yet
+async function loadGoal() { try { goalData = await (await api("/api/goal")).json(); } catch { goalData = undefined; } }
+const goalStatus = g => ({ behind: ["↓", plural(g.gap, "visit") + " behind"], ahead: ["↑", plural(g.gap, "visit") + " ahead"], on_pace: ["✓", "On pace"],
+  done: ["✓", "Goal reached"], upcoming: ["", "Starts " + fmtDate(g.start, { day: "numeric", month: "short" })], ended: ["", "Year finished"] })[g.status];
+const running = g => ["behind", "ahead", "on_pace"].includes(g.status);
+function goalCard(tag) {
+  const g = goalData;
+  if (g === undefined) return "";
+  if (!g) return tag === "button" ? `<button class="goal-card" data-goto="goal"><span class="goal-top">Your year in the gym</span>
+    <span style="display:block;margin-top:6px">Set how many visits you want in 12 months and see if you're keeping up.</span>
+    <span class="pill" style="display:inline-block;margin-top:14px">Set a goal</span></button>` : "";
+  const [icon, text] = goalStatus(g), pct = v => Math.min(100, v / g.target * 100);
+  const foot = !running(g) ? "" : g.needed_per_week > 7 ? "Out of reach from here. Set a new goal." : `${g.needed_per_week} a week from here gets you there`;
+  return `<${tag} class="goal-card" ${tag === "button" ? 'data-goto="goal"' : ""}>
+    <span class="goal-top"><span>Gym visits this year</span><span class="pill ${g.status}">${icon ? `<i>${icon}</i>` : ""}${text}</span></span>
+    <span class="goal-num" style="display:block">${g.done}<small>of ${g.target}</small></span>
+    <span class="meter" style="display:block"><b style="width:${pct(g.done)}%"></b>${running(g) ? `<i style="left:${pct(g.expected)}%"></i>` : ""}</span>
+    ${running(g) ? `<span class="goal-foot"><span>${foot}</span><span class="key">Even pace: ${g.expected}</span></span>` : ""}</${tag}>`;
+}
+const paceAt = (g, iso) => Math.floor(1e-6 + g.target * Math.max(0, Math.min(1, (asDate(iso) - asDate(g.start)) / 864e5 / g.total_days)));
+function renderGoal(editing) {
+  const g = goalData, el = $("#goal");
+  if (g === undefined) { el.innerHTML = `<div class="panel">Couldn't load your goal. If the app was just updated, restart it on the Mac.</div>`; return; }
+  if (!g || editing) return goalForm(el, g);
+  const facts = [];
+  if (running(g)) facts.push(["Needed from here", g.needed_per_week + " a week"]);
+  if (g.recent_per_week != null && running(g)) facts.push(["Last 4 weeks", g.recent_per_week + " a week"], ["Year total at that pace", g.projected + " visits"]);
+  if (running(g)) facts.push(["Time left", plural(Math.round(g.days_left / 7), "week")]);
+  facts.push(["Goal year", fmtDate(g.start, { day: "numeric", month: "short", year: "numeric" }) + " – " + fmtDate(g.end, { day: "numeric", month: "short", year: "numeric" })]);
+  const endDay = g.today < g.end ? g.today : g.end, pts = [{ date: g.start, v: 0 }], months = {};
+  g.visits.forEach((d, i) => { if (d === g.start) pts[0].v = 1; else pts.push({ date: d, v: i + 1 }); const m = d.slice(0, 7); months[m] = (months[m] || 0) + 1; });
+  if (pts[pts.length - 1].date < endDay) pts.push({ date: endDay, v: g.done });
+  pts.forEach(p => p.tip = `${plural(p.v, "visit")}, even pace ${paceAt(g, p.date)}`);
+  const rows = [];
+  for (let d = asDate(g.start.slice(0, 7) + "-01"), total = 0; d <= asDate(endDay); d.setMonth(d.getMonth() + 1)) {
+    const next = new Date(d); next.setMonth(next.getMonth() + 1);
+    const m = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"), n = months[m] || 0; total += n;
+    const to = next < asDate(endDay) ? next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0") + "-01" : endDay;
+    rows.unshift(`<tr><td>${d.toLocaleDateString("en-GB", { month: "long" })}</td><td class="num">${n}</td><td class="num">${total}</td><td class="num">${paceAt(g, to)}</td></tr>`);
+  }
+  el.innerHTML = goalCard("div") + (g.status === "upcoming" ? "" : `
+    <div class="panel"><h2>Visits so far</h2><div class="chart" id="goalchart"></div></div>`) + `
+    <div class="panel"><dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl></div>
+    ${g.status === "upcoming" ? "" : `<div class="panel"><h2>By month</h2><table><tr><th>Month</th><th class="num">Visits</th><th class="num">Total</th><th class="num">Even pace</th></tr>${rows.join("")}</table></div>`}
+    <button class="btn big" id="editgoal">Change goal</button>`;
+  if ($("#goalchart")) lineChart($("#goalchart"), pts, { from: g.start, to: g.end, min: 0, max: Math.max(g.target, g.done), step: true,
+    ref: { from: 0, to: g.target, label: "Even pace to " + g.target }, aria: `${g.done} visits so far, even pace would be ${g.expected}` });
+  $("#editgoal").onclick = () => { renderGoal(true); scrollTo(0, 0); };
+}
+function goalForm(el, g) {
+  const f = g ? { target: g.target, start: g.start, days: [...g.days] } : { target: 130, start: sessions.length ? sessions[0].date : todayISO(), days: [1, 3, 4] };
+  el.innerHTML = `<div class="panel form">
+    <div><h2>${g ? "Change your goal" : "Set a goal for the year"}</h2><span class="muted">Every day you log a gym session counts as one visit.</span></div>
+    <label>Visits in 12 months <input type="number" inputmode="numeric" id="g-target" min="1" max="366" value="${f.target}" style="width:100%;font:700 34px var(--display)"></label>
+    <div class="muted" id="g-note" style="margin-top:-8px"></div>
+    <label>Starting on <input type="date" id="g-start" value="${f.start}" style="width:100%"></label>
+    <div><div class="muted" style="font-size:13px;margin-bottom:6px">Gym days, for the reminder</div>
+      <div class="days">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${f.days.includes(i)}">${d}</button>`).join("")}</div></div>
+    <button class="btn primary big" id="g-save">Save goal</button>
+    ${g ? `<button class="link" id="g-cancel">Cancel</button>` : ""}</div>`;
+  const note = () => {
+    const n = +$("#g-target").value, s = $("#g-start").value;
+    if (!n || !s) return $("#g-note").textContent = "";
+    const e = asDate(s); e.setFullYear(e.getFullYear() + 1); e.setDate(e.getDate() - 1);
+    const since = new Set(sessions.map(x => x.date).filter(d => d >= s)).size;
+    $("#g-note").textContent = `About ${(n / 52.14).toFixed(1)} a week until ${e.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.` + (since ? ` ${plural(since, "visit")} already count.` : "");
+  };
+  note(); $("#g-target").oninput = $("#g-start").oninput = note;
+  el.querySelectorAll(".days button").forEach(b => b.onclick = () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
+  if (g) $("#g-cancel").onclick = () => renderGoal();
+  $("#g-save").onclick = async () => {
+    const body = { target: +$("#g-target").value, start: $("#g-start").value, days: [...el.querySelectorAll(".days [aria-pressed=true]")].map(b => +b.dataset.d) };
+    try { goalData = await (await api("/api/goal", { method: "PUT", body: JSON.stringify(body) })).json(); } catch (err) { return toast(err.message); }
+    renderGoal(); scrollTo(0, 0); toast("Goal saved");
+  };
+}
+
+// ---------- The week ----------
+let replan = { status: "idle" };
+const SWIM_DAYS = [0, 2];  // Monday and Wednesday, shown only as part of the routine: swims aren't logged
+const isoDay = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const weekday = iso => (asDate(iso).getDay() + 6) % 7;
+async function loadWeek() {
+  try { replan = await (await api("/api/replan")).json(); } catch {}
+}
+function weekPanel() {
+  const today = todayISO(), gym = replan.gym_days || [1, 3, 4], trained = new Set(sessions.map(s => s.date)), first = sessions.length ? sessions[0].date : today;
+  const d = asDate(today); d.setDate(d.getDate() - weekday(today));
+  const cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((name, i) => {
+    const iso = isoDay(d), did = trained.has(iso); d.setDate(d.getDate() + 1);
+    const missed = !did && gym.includes(i) && iso < today && iso > first, plan = gym.includes(i) ? "gym" : SWIM_DAYS.includes(i) ? "swim" : "";
+    const label = did ? "Gym" : missed ? "Missed" : plan ? plan[0].toUpperCase() + plan.slice(1) : "";
+    return `<div class="${did ? "did" : missed ? "missed" : plan ? "plan-" + plan : ""} ${iso === today ? "now" : ""}">${name}<b>${+iso.slice(8)}</b><span>${label}</span></div>`;
+  });
+  return `<div class="panel"><div class="week">${cells.join("")}</div></div>`;
+}
+// People in the gym per hour, from Fitness UP. Hidden until the sign-in is set up on the Mac.
+let busy = null;
+async function loadBusy() { try { busy = await (await api("/api/busy")).json(); } catch { busy = null; } }
+function busyPanel() {
+  const b = busy;
+  if (!b || (!b.configured && !b.updated)) return "";
+  const hours = [...new Set([...Object.keys(b.today), ...Object.keys(b.usual)])].sort(), now = b.today[b.hour], usual = b.usual[b.hour];
+  const problem = b.error ? `<div class="err" style="margin-top:10px">${esc(b.error)}</div>` : "";
+  if (!hours.length) return problem ? `<div class="panel"><h2>At the gym</h2>${problem}</div>` : "";
+  const top = Math.max(10, ...Object.values(b.today), ...Object.values(b.usual)), pct = n => n / top * 100;
+  const text = h => `${h}:00: ${[b.today[h] != null && plural(b.today[h], "person").replace("persons", "people"), b.usual[h] != null && "usually " + b.usual[h]].filter(Boolean).join(", ")}`;
+  return `<div class="panel" id="busy"><h2>At the gym</h2>
+    <div>${now != null ? `<span class="busy-num">${now}</span>${now === 1 ? "person" : "people"} so far this hour${usual != null ? `, usually ${usual} by its end` : ""}` : `<span class="muted">No count for this hour</span>`}</div>
+    <div class="bars" role="img" aria-label="${esc(hours.map(text).join("; "))}">${hours.map(h => `<div class="${h === b.hour ? "now" : ""}" title="${esc(text(h))}">
+      ${b.today[h] ? `<b style="height:${pct(b.today[h])}%"></b>` : ""}${b.usual[h] != null ? `<i style="bottom:${pct(b.usual[h])}%"></i>` : ""}</div>`).join("")}</div>
+    <div class="hours" aria-hidden="true">${hours.map((h, i) => `<span>${i % 3 ? "" : h}</span>`).join("")}</div>
+    <div class="row between muted" style="font-size:13.5px;margin-top:10px"><span id="busy-tip">Tap a bar for its count</span>${Object.keys(b.usual).length ? `<span class="busy-key">Usual ${fmtDate(b.date, { weekday: "long" })}</span>` : ""}</div>${problem}</div>`;
+}
+async function askReplan(skip) {
+  try { await api("/api/replan", { method: "POST", body: JSON.stringify({ skip_today: skip }) }); } catch (err) { return toast(err.message); }
+  loadToday();
+}
+let replanTimer;
+function watchReplan() {
+  clearTimeout(replanTimer);
+  if (replan.status !== "running") return;
+  replanTimer = setTimeout(async () => {
+    await loadWeek();
+    if (replan.status === "running" || cur || $("#tab-today").classList.contains("hidden")) return watchReplan();
+    await loadToday(); toast(replan.status === "failed" ? "Couldn't replan" : "Week replanned");
+  }, 5000);
+}
+
+// ---------- Notifications ----------
+let swReg = null, pushInfo = null;
+const post = (path, body) => api("/api/push/" + path, { method: "POST", body: JSON.stringify(body || {}) }).then(r => r.json());
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installed = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+async function initPush() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    swReg = await navigator.serviceWorker.register("/sw.js");
+    navigator.serviceWorker.onmessage = e => e.data && e.data.tab && showTab(e.data.tab);
+    // Tell the server again on every start, in case the phone renewed its subscription.
+    const sub = swReg.pushManager && Notification.permission === "granted" && await swReg.pushManager.getSubscription();
+    if (sub) await post("subscribe", sub);
+  } catch {}
+}
+const keyBytes = k => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(k.length / 4) * 4, "=")), c => c.charCodeAt(0));
+async function renderPush() {
+  const el = $("#push"), say = html => { el.innerHTML = html; };
+  try { pushInfo = await (await api("/api/push")).json(); } catch { return say("Couldn't load notifications. If the app was just updated, restart it on the Mac."); }
+  if (!isSecureContext) return say("Notifications only work over a secure <strong>https</strong> address, and this page was opened over http. Open the app from its https address.");
+  if (isIOS && !installed) return say("First add the app to your Home Screen: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>. Open it from there and come back to this page.");
+  await swStart;
+  if (!swReg || !swReg.pushManager) return say("This browser doesn't support notifications.");
+  if (Notification.permission === "denied") return say("Notifications are blocked. Allow them for Training in your device's notification settings, then reopen the app.");
+  const sub = Notification.permission === "granted" && await swReg.pushManager.getSubscription();
+  if (!sub) {
+    say(`<p style="margin-top:0">Get a reminder on gym days, your weekly goal check and an alert when your rest is over.</p><button class="btn primary big" id="p-on">Turn on notifications</button>`);
+    $("#p-on").onclick = async () => {
+      try {
+        if (await Notification.requestPermission() !== "granted") return renderPush();
+        const s = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(pushInfo.key) });
+        await post("subscribe", s); toast("Notifications are on");
+      } catch (err) { toast("Couldn't turn on: " + err.message); }
+      renderPush();
+    };
+    return;
+  }
+  const s = pushInfo.settings, sw = (k, title, small, time) => `<label class="switch"><span>${title}<small>${small}</small></span>
+    ${time ? `<input type="time" data-k="${k}_time" value="${s[k + "_time"]}" aria-label="${title} time" style="margin-left:auto">` : ""}<input type="checkbox" role="switch" data-k="${k}" ${s[k] ? "checked" : ""} aria-label="${title}"></label>`;
+  say(sw("gym_day", "Gym day", "Workout and goal", true) + sw("weekly", "Sunday check", "Ahead or behind", true)
+    + sw("rest", "Rest over", "When the phone is locked") + sw("review", "Review ready", "After Claude has read your session")
+    + `<div class="row between" style="margin-top:10px"><button class="btn" id="p-test">Send a test</button><button class="btn danger" id="p-off">Turn off</button></div>`);
+  el.querySelector(".switch").style.borderTop = 0;
+  el.querySelectorAll("[data-k]").forEach(i => i.onchange = async () => {
+    if (i.type === "time" && !i.value) return;
+    try { await post("settings", { [i.dataset.k]: i.type === "checkbox" ? i.checked : i.value }); toast("Saved"); } catch (err) { toast("Couldn't save: " + err.message); renderPush(); }
+  });
+  $("#p-test").onclick = async () => { try { await post("test"); toast("Sent"); } catch (err) { toast("Couldn't send: " + err.message); } };
+  $("#p-off").onclick = async () => { try { await post("unsubscribe", { endpoint: sub.endpoint }); await sub.unsubscribe(); } catch (err) { toast(err.message); } renderPush(); };
+}
+
+
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1600); }
 async function api(path, opts) { const r = await fetch(path, opts); if (!r.ok) throw new Error((await r.json()).error || r.status); return r; }
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 function showTab(name) {
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  if (!$("#tab-" + name)) name = "today";
+  history.replaceState(null, "", "#" + name);
+  document.querySelectorAll("nav button").forEach(b => { b.classList.toggle("on", b.dataset.tab === name); b.toggleAttribute("aria-current", b.dataset.tab === name); });
   document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + name));
+  scrollTo(0, 0);
   if (name === "today") loadToday(); else clearTimeout(pollTimer);
+  if (name === "goal") loadGoal().then(() => renderGoal());
+  if (name === "log") loadWeek().then(drawHistory);
   if (name === "progress") renderProgress();
-  if (name === "plan") loadPlan();
-  if (name === "claude") loadSummary();
+  if (name === "more") { renderPush(); loadPlan(); loadSummary(); }
 }
+document.addEventListener("click", e => { const b = e.target.closest("[data-goto]"); if (b) showTab(b.dataset.goto); });
 
 const mmss = sec => { sec = Math.round(Math.abs(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); };
 // Rest and warm-up guidance carried on plan exercises: rest_s (between sets),
 // rest_next_s (after the last set, before the next exercise), warmup [{weight_kg, reps}], warmup_must.
 const restWarm = e => {
-  const r = [e.rest_s && "rest " + mmss(e.rest_s) + " between sets", e.rest_next_s && mmss(e.rest_next_s) + " before the next exercise"].filter(Boolean).join(" · ");
+  const r = e.rest_s && e.rest_next_s ? `Rest ${mmss(e.rest_s)} between sets, then ${mmss(e.rest_next_s)} before the next exercise`
+    : e.rest_s ? `Rest ${mmss(e.rest_s)} between sets` : e.rest_next_s ? `Rest ${mmss(e.rest_next_s)} before the next exercise` : "";
   const w = e.warmup && e.warmup.length ? (e.warmup_must ? "<strong>Warm up:</strong> " : "Warm-up (optional): ") + e.warmup.map(s => (s.weight_kg != null ? s.weight_kg + " kg" : "no weight") + " × " + s.reps).join(", ") : "";
   return [r, w].filter(Boolean).map(x => `<div class="cue">${x}</div>`).join("");
 };
 const fmtSet = s => (s.weight_kg != null ? s.weight_kg : "BW") + "×" + (s.reps ?? "?") + (s.rpe != null ? " @" + s.rpe : "") + (s.rest_s ? " · rest " + mmss(s.rest_s) : "");
+
+// "80 kg, 3 × 12" when every set is the same, "80 kg, 12/12/10" at one weight, otherwise set by set.
+const compactSets = sets => {
+  if (!sets.length) return "";
+  const kg = sets[0].weight_kg, reps = sets.map(s => s.reps ?? "?");
+  if (sets.some(s => s.weight_kg !== kg)) return sets.map(s => (s.weight_kg ?? "BW") + "×" + (s.reps ?? "?")).join(", ");
+  return (kg != null ? kg + " kg, " : "") + (reps.length > 1 && reps.every(x => x === reps[0]) ? reps.length + " × " + reps[0] : reps.join("/"));
+};
 
 // Rest timer. Counts down from the chosen target, then keeps counting into
 // overtime until stopped or the next set's ⏱ is tapped. Uses wall-clock time so a
@@ -197,32 +537,41 @@ function beep() {
   } catch {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
 }
+// The server pushes "Rest over" if the phone is locked by then. Requests go out in order, so a cancel can't overtake a start.
+let restQueue = Promise.resolve();
+const pushRest = seconds => { restQueue = restQueue.then(() => post("rest", { seconds, body: timer.label ? "After " + timer.label : "Time for the next set" })).catch(() => {}); };
 const elapsed = () => timer.startedAt ? (Date.now() - timer.startedAt) / 1000 : 0;
-function stopTimer() {
+function stopTimer(restarting) {
   if (!timer.startedAt) return;
+  if (!restarting) pushRest(null);
   if (timer.set) timer.set.rest_s = Math.round(elapsed());
   timer.startedAt = null; timer.set = null; clearInterval(timer.tick);
   drawTimer(); timer.onChange && timer.onChange();
 }
 function startTimer(set, label, target) {
-  stopTimer();
+  stopTimer(true);
   if (target) timer.target = target;  // per-exercise rest from the plan; the saved preset is untouched
   // Unlock audio on the user's tap so the end beep can play later.
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
-  Object.assign(timer, { startedAt: Date.now(), extra: 0, set: set || null, label: label || "", beeped: false });
+  Object.assign(timer, { startedAt: Date.now(), extra: 0, set: set || null, label: label || "", beeped: false, handled: false });
+  pushRest(timer.target);
   timer.tick = setInterval(drawTimer, 250); drawTimer(); timer.onChange && timer.onChange();
 }
 function drawTimer() {
   const total = timer.target + timer.extra, left = total - elapsed(), running = !!timer.startedAt;
+  $("#timer").classList.toggle("hidden", !(running || cur || !$("#editor").classList.contains("hidden")));
+  document.body.classList.toggle("resting", !$("#timer").classList.contains("hidden"));
+  // The page is on screen and will beep itself, so the push isn't needed.
+  if (running && left <= 2 && left > 0 && !timer.handled && document.visibilityState === "visible") { timer.handled = true; pushRest(null); }
   if (running && left <= 0 && !timer.beeped) { timer.beeped = true; beep(); }
   const clock = $("#t-clock");
   clock.textContent = running ? (left < 0 ? "+" : "") + mmss(left) : mmss(timer.target);
   clock.classList.toggle("over", running && left < 0);
   $("#t-bar").style.width = running ? Math.min(100, elapsed() / total * 100) + "%" : "0";
-  $("#t-start").textContent = running ? "Stop" : "Start rest";
+  $("#t-start").textContent = running ? "Stop" : "Start";
   $("#t-lbl").textContent = running ? "Resting" + (timer.label ? " after " + timer.label : "") + (left < 0 ? ": time's up" : "")
                                     : "Rest timer: tap ⏱ on a set to time the rest after it";
-  document.title = running ? (left < 0 ? "+" : "") + mmss(left) + " rest" : "Training Log";
+  document.title = running ? (left < 0 ? "+" : "") + mmss(left) + " rest" : "Training";
   const sel = $("#t-presets");
   if (document.activeElement !== sel) {
     const opts = [...new Set([60, 90, 120, 150, 180, 240, timer.target])].sort((a, b) => a - b);
@@ -230,31 +579,38 @@ function drawTimer() {
   }
 }
 $("#t-start").onclick = () => timer.startedAt ? stopTimer() : startTimer();
-$("#t-plus").onclick = () => { if (timer.startedAt) { timer.extra += 15; timer.beeped = elapsed() >= timer.target + timer.extra; } else timer.target += 15; drawTimer(); };
+$("#t-plus").onclick = () => { if (timer.startedAt) { timer.extra += 15; const left = timer.target + timer.extra - elapsed(); timer.beeped = left <= 0; timer.handled = false; if (left > 0) pushRest(left); } else timer.target += 15; drawTimer(); };
 $("#t-presets").onchange = ev => { timer.target = +ev.target.value; try { localStorage.setItem("restTarget", timer.target); } catch {} drawTimer(); };
-drawTimer();
 const e1rm = (w, r) => (!w || !r || r > 12) ? null : (r === 1 ? w : Math.round(w * (1 + r / 30) * 10) / 10);
 
 async function load() {
   sessions = await (await api("/api/sessions")).json();
-  $("#count").textContent = sessions.length + " sessions";
-  $("#list").innerHTML = sessions.slice().reverse().map(s => `
-    <div class="panel session" data-id="${esc(s.id)}">
-      <div class="top"><strong>${esc(s.date)}${s.title ? " · " + esc(s.title) : ""}</strong>
-        <span class="muted">${[s.duration_min && s.duration_min + " min", s.bodyweight_kg && s.bodyweight_kg + " kg", s.energy && "energy " + s.energy + "/5"].filter(Boolean).join(" · ")}</span></div>
-      ${s.notes ? `<div class="muted">${esc(s.notes)}</div>` : ""}
-      <ul>${s.exercises.map(e => `<li><strong>${esc(e.name)}</strong> <span class="muted">${e.sets.map(fmtSet).join(", ")}</span></li>`).join("")}</ul>
-    </div>`).join("") || `<div class="panel muted">No sessions yet.</div>`;
+  await loadWeek();
+  drawHistory();
+}
+function drawHistory() {
+  $("#count").textContent = plural(sessions.length, "session");
+  let month = "";
+  const items = [...sessions].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : -1);
+  $("#list").innerHTML = items.map(s => {
+    const m = s.date.slice(0, 7), n = new Set(sessions.filter(x => x.date.startsWith(m)).map(x => x.date)).size;
+    const head = m === month ? "" : `<div class="month"><h2 style="margin:0">${fmtDate(s.date, { month: "long", year: "numeric" })}</h2><span class="muted">${plural(n, "visit")}</span></div>`;
+    month = m;
+    return head + `<button class="panel session" data-id="${esc(s.id)}">
+      <div class="top"><strong>${fmtDate(s.date)}</strong><span class="muted">${[s.duration_min && s.duration_min + " min", s.energy && "energy " + s.energy + "/5"].filter(Boolean).join(", ")}</span></div>
+      ${s.title ? `<div>${esc(s.title)}</div>` : ""}${s.notes ? `<div class="note">${esc(s.notes)}</div>` : ""}
+      <ul>${s.exercises.map(e => `<li><span>${esc(e.name)}</span><span class="muted">${esc(compactSets(e.sets))}</span></li>`).join("")}</ul>
+    </button>`; }).join("") || `<div class="panel muted">Nothing logged yet. Start a session from Today.</div>`;
   document.querySelectorAll(".session").forEach(el => el.onclick = () => edit(sessions.find(s => s.id === el.dataset.id)));
 }
 
 const exNames = () => [...new Set(sessions.flatMap(s => s.exercises.map(e => e.name)))].sort();
 
 function edit(s) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   s = s ? JSON.parse(JSON.stringify(s)) : { date: today, title: "", exercises: [{ name: "", sets: [{ reps: 10 }, { reps: 10 }, { reps: 10 }], notes: "" }] };
   const ed = $("#editor");
-  ed.classList.remove("hidden");
+  ed.classList.remove("hidden"); drawTimer();
   ed.innerHTML = `
     <h2>${s.id ? "Edit session" : "New session"}</h2>
     <div class="row">
@@ -268,7 +624,7 @@ function edit(s) {
     <datalist id="exlist">${exNames().map(n => `<option value="${esc(n)}">`).join("")}</datalist>
     <div id="exs"></div>
     <div class="row" style="margin-top:14px;justify-content:space-between">
-      <button class="btn" id="addex">+ Exercise</button>
+      <button class="btn" id="addex">Add exercise</button>
       <div class="row">
         ${s.id ? `<button class="btn danger" id="del">Delete</button>` : ""}
         <button class="btn" id="cancel">Cancel</button>
@@ -280,7 +636,7 @@ function edit(s) {
       <div class="ex" data-i="${i}">
         <div class="row">
           <label style="flex:1;min-width:180px">Exercise <input list="exlist" class="x-name" value="${esc(e.name)}"></label>
-          <button class="link x-rm" title="Remove exercise">✕</button>
+          <button class="link x x-rm" aria-label="Remove exercise">✕</button>
         </div>
         <div class="sets"><span class="muted">#</span><span class="muted">kg</span><span class="muted">reps</span><span class="muted">RPE</span><span class="muted">rest</span><span></span>
           ${e.sets.map((st, j) => `<span class="muted">${j + 1}</span>
@@ -288,9 +644,9 @@ function edit(s) {
             <input type="number" class="s-r" data-j="${j}" value="${esc(st.reps)}">
             <input type="number" step="0.5" class="s-p" data-j="${j}" value="${esc(st.rpe)}">
             <button class="s-rest ${timer.set === st ? "live" : ""}" data-j="${j}" title="Start rest timer after this set">${timer.set === st ? "resting" : st.rest_s ? mmss(st.rest_s) : "⏱"}</button>
-            <button class="link s-rm" data-j="${j}">✕</button>`).join("")}
+            <button class="link x s-rm" aria-label="Remove set" data-j="${j}">✕</button>`).join("")}
         </div>
-        <div class="row"><button class="link s-add">+ set</button>
+        <div class="row"><button class="link s-add">Add set</button>
           <input class="x-notes" style="flex:1" placeholder="notes (tempo, grip, pain…)" value="${esc(e.notes)}"></div>
       </div>`).join("");
     document.querySelectorAll(".ex").forEach(el => {
@@ -298,7 +654,7 @@ function edit(s) {
       el.querySelector(".x-name").oninput = ev => e.name = ev.target.value;
       el.querySelector(".x-notes").oninput = ev => e.notes = ev.target.value;
       el.querySelector(".x-rm").onclick = () => { s.exercises.splice(+el.dataset.i, 1); drawEx(); };
-      el.querySelector(".s-add").onclick = () => { const { rest_s, ...prev } = e.sets[e.sets.length - 1] || {}; e.sets.push(prev); drawEx(); };
+      el.querySelector(".s-add").onclick = () => { const { rest_s, done_at, ...prev } = e.sets[e.sets.length - 1] || {}; e.sets.push(prev); drawEx(); };
       el.querySelectorAll(".s-rest").forEach(b => b.onclick = () => {
         const st = e.sets[+b.dataset.j];
         if (timer.set === st) return stopTimer();
@@ -312,10 +668,10 @@ function edit(s) {
   drawEx();
   timer.onChange = drawEx;
   $("#addex").onclick = () => { s.exercises.push({ name: "", sets: [{ reps: 10 }, { reps: 10 }, { reps: 10 }], notes: "" }); drawEx(); };
-  $("#cancel").onclick = () => ed.classList.add("hidden");
+  $("#cancel").onclick = () => { ed.classList.add("hidden"); drawTimer(); };
   if (s.id) $("#del").onclick = async () => {
     if (!confirm("Delete this session?")) return;
-    await api("/api/sessions/" + s.id, { method: "DELETE" }); ed.classList.add("hidden"); load(); toast("Deleted");
+    await api("/api/sessions/" + s.id, { method: "DELETE" }); ed.classList.add("hidden"); drawTimer(); load(); toast("Deleted");
   };
   $("#save").onclick = async () => {
     if (timer.set) stopTimer();
@@ -323,7 +679,7 @@ function edit(s) {
       bodyweight_kg: $("#f-bw").value, energy: $("#f-en").value, notes: $("#f-notes").value });
     try { await api("/api/sessions", { method: "POST", body: JSON.stringify(s) }); }
     catch (err) { return toast("Error: " + err.message); }
-    ed.classList.add("hidden"); load(); toast("Saved");
+    ed.classList.add("hidden"); drawTimer(); load(); toast("Saved");
   };
   ed.scrollIntoView({ behavior: "smooth" });
 }
@@ -342,20 +698,11 @@ function renderProgress() {
     pts.push({ date: s.date, sets: e.sets, v: metric === "e1rm" ? e1 : metric === "top" ? top : vol });
   }));
   if (!pts.length) { $("#chart").innerHTML = `<p class="muted">Log some sessions to see progress.</p>`; $("#extable").innerHTML = ""; return; }
-  const W = 900, H = 260, P = 40, vs = pts.map(p => p.v);
-  let lo = Math.min(...vs), hi = Math.max(...vs); if (lo === hi) { lo -= 1; hi += 1; }
-  const pad = (hi - lo) * .1; lo -= pad; hi += pad;
-  const x = i => pts.length === 1 ? W / 2 : P + i * (W - 2 * P) / (pts.length - 1);
-  const y = v => H - P + 10 - (v - lo) / (hi - lo) * (H - P - 10);
-  const ticks = [0, .5, 1].map(t => lo + t * (hi - lo));
-  $("#chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(name)} progress">
-    ${ticks.map(t => `<line x1="${P}" x2="${W - 10}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="4" y="${y(t) + 4}">${Math.round(t)}</text>`).join("")}
-    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts.map((p, i) => x(i) + "," + y(p.v)).join(" ")}"/>
-    ${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--accent)"><title>${p.date}: ${Math.round(p.v * 10) / 10}</title></circle>`).join("")}
-    <text x="${P}" y="${H - 6}">${pts[0].date}</text><text x="${W - 10}" y="${H - 6}" text-anchor="end">${pts[pts.length - 1].date}</text>
-  </svg>`;
-  $("#extable").innerHTML = `<table><tr><th>Date</th><th>Sets</th><th>Value</th></tr>${pts.slice().reverse().map(p =>
-    `<tr><td>${p.date}</td><td>${p.sets.map(fmtSet).join(", ")}</td><td>${Math.round(p.v * 10) / 10}</td></tr>`).join("")}</table>`;
+  const unit = metric === "vol" ? "" : " kg", val = v => (Math.round(v * 10) / 10).toLocaleString("en-GB");
+  pts.forEach(p => p.tip = val(p.v) + unit);
+  lineChart($("#chart"), pts, { aria: name + " progress" });
+  $("#extable").innerHTML = `<table><tr><th>Date</th><th>Sets</th><th class="num">Value</th></tr>${pts.slice().reverse().map(p =>
+    `<tr><td>${fmtDate(p.date, { day: "numeric", month: "short" })}</td><td>${esc(compactSets(p.sets))}</td><td class="num">${val(p.v)}</td></tr>`).join("")}</table>`;
 }
 $("#exsel").onchange = renderProgress; $("#metric").onchange = renderProgress;
 
@@ -392,10 +739,12 @@ const md = text => {
   return html + (inList ? "</ul>" : "");
 };
 const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+// Local "YYYY-MM-DDTHH:MM:SS" for a Date.now() value; saved on each set as done_at.
+const localStamp = ms => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 19); };
 
 async function loadToday() {
-  [cur, plan] = await Promise.all([api("/api/current").then(r => r.json()), api("/api/next").then(r => r.json())]);
-  renderToday();
+  [cur, plan] = await Promise.all([api("/api/current").then(r => r.json()), api("/api/next").then(r => r.json()), loadGoal(), loadWeek(), loadBusy()]);
+  renderToday(); watchReplan();
 }
 function saveCurrent(now) {
   clearTimeout(saveTimer);
@@ -404,23 +753,31 @@ function saveCurrent(now) {
 }
 function renderToday() {
   timer.onChange = cur ? () => { saveCurrent(); renderToday(); } : null;
+  drawTimer();
   const el = $("#today");
   if (!cur) {
-    el.innerHTML = (plan ? `
+    const canSkip = replan.available && replan.status !== "running" && (replan.gym_days || []).includes(weekday(todayISO())) && plan && plan.for_date <= todayISO() && !sessions.some(s => s.date === todayISO());
+    const when = plan && plan.for_date ? (plan.for_date === todayISO() ? "Today" : (plan.for_date < todayISO() ? "Was planned for " : "Planned for ") + fmtDate(plan.for_date)) : "";
+    el.innerHTML = `<div class="page-head"><h1>${new Date().toLocaleDateString("en-GB", { weekday: "long" })}</h1><span class="sub">${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span></div>`
+      + goalCard("button") + busyPanel() + weekPanel() + (plan ? `
       <div class="panel">
-        <div class="row" style="justify-content:space-between;align-items:center">
-          <div><h2 style="margin:0">Next: ${esc(plan.title)}</h2>
-            <div class="muted">${plan.for_date ? "Planned for " + esc(plan.for_date) : ""}</div></div>
-          <button class="btn primary big" id="start">Start session</button>
-        </div>
-        ${plan.focus ? `<p style="margin:12px 0 4px"><strong>Focus:</strong> ${esc(plan.focus)}</p>` : ""}
-        <ul class="plan">${plan.exercises.map(e => `<li><strong>${esc(e.name)}</strong>
-          <span class="muted">${e.sets.map(fmtSet).join(", ")}</span>${e.notes ? `<div class="cue">${esc(e.notes)}</div>` : ""}${restWarm(e)}</li>`).join("")}</ul>
-      </div>` : `<div class="panel"><h2>No plan yet</h2><button class="btn primary" id="start">Start empty session</button></div>`)
+        <h2 style="margin:0">${esc(plan.title)}</h2><div class="muted">${when}</div>
+        ${replan.status === "running" ? `<div class="replan thinking"><span class="dot"></span> Claude is replanning your week. This takes a minute or two.</div>`
+          : replan.status === "failed" ? `<div class="replan"><span class="err">The week couldn't be replanned.</span><div>${esc(replan.error)}</div><button class="link" id="replan">Try again</button></div>`
+          : plan.replan_note ? `<div class="replan">${esc(plan.replan_note)}</div>` : ""}
+        ${plan.focus ? `<p style="margin:12px 0 0">${esc(plan.focus)}</p>` : ""}
+        <button class="btn primary big" id="start" style="margin-top:16px">Start session</button>
+        ${canSkip ? `<button class="link" id="skip" style="width:100%">Can't train today</button>` : ""}
+        <ul class="plan">${plan.exercises.map(e => `<li><details><summary><strong>${esc(e.name)}</strong> <span>${esc(compactSets(e.sets))}</span></summary>
+          <div class="more">${e.notes ? `<div class="cue">${esc(e.notes)}</div>` : ""}${restWarm(e)}</div></details></li>`).join("")}</ul>
+      </div>` : `<div class="panel"><h2>No plan yet</h2><button class="btn primary big" id="start">Start empty session</button></div>`)
       + `<div class="panel" id="review"><h2>Last session review</h2><div class="muted">Loading…</div></div>`;
+    document.querySelectorAll(".bars div").forEach(d => d.onclick = () => $("#busy-tip").textContent = d.title);
+    if ($("#replan")) $("#replan").onclick = () => askReplan(false);
+    if ($("#skip")) $("#skip").onclick = () => { if (confirm("Skip today and have Claude replan the rest of the week?")) askReplan(true); };
     $("#start").onclick = () => {
       cur = { date: todayISO(), started_at: Date.now(), title: plan ? plan.title : "Session", notes: "", energy: "",
-        exercises: (plan ? plan.exercises : []).map(e => ({ name: e.name, cue: e.notes || "", notes: "",
+        exercises: (plan ? plan.exercises : []).map((e, i) => ({ name: e.name, cue: e.notes || "", notes: "", plan_pos: i + 1,
           rest_s: e.rest_s || null, rest_next_s: e.rest_next_s || null, warmup: e.warmup || null, warmup_must: !!e.warmup_must,
           sets: e.sets.map(st => ({ weight_kg: st.weight_kg, reps: st.reps ?? 10, target_kg: st.weight_kg, done: false })) })) };
       saveCurrent(true); renderToday();
@@ -432,16 +789,17 @@ function renderToday() {
   const total = cur.exercises.reduce((a, e) => a + e.sets.length, 0);
   el.innerHTML = `
     <div class="panel live-head">
-      <div><h2 style="margin:0">${esc(cur.title)}</h2>
-        <div class="muted"><span id="elapsed"></span> · ${done}/${total} sets</div></div>
-      <button class="btn primary big" id="finish">Finish</button>
+      <div style="flex:1"><h2 style="margin:0">${esc(cur.title)}</h2>
+        <div><span id="elapsed"></span>, ${done} of ${total} sets</div>
+        <div class="meter"><b style="width:${total ? done / total * 100 : 0}%"></b></div></div>
+      <button class="btn" id="finish">Finish</button>
     </div>
     <datalist id="exlist2">${exNames().map(n => `<option value="${esc(n)}">`).join("")}</datalist>
     ${cur.exercises.map((e, i) => `
       <div class="panel lex ${e.sets.length && e.sets.every(s => s.done) ? "complete" : ""}" data-i="${i}">
         <div class="row" style="justify-content:space-between;align-items:center">
           ${e.name ? `<h2 style="margin:0">${esc(e.name)}</h2>` : `<input class="l-name" list="exlist2" placeholder="Exercise name" style="flex:1">`}
-          <button class="link l-rm" title="Remove exercise">✕</button>
+          <button class="link x l-rm" aria-label="Remove exercise">✕</button>
         </div>
         ${e.cue ? `<div class="cue">${esc(e.cue)}</div>` : ""}${restWarm(e)}
         <div class="lsets">
@@ -454,19 +812,19 @@ function renderToday() {
             <button class="done-btn ${st.done ? "on" : ""} ${timer.set === st ? "live" : ""}" data-j="${j}">
               ${timer.set === st ? "resting" : st.done ? "✓" + (st.rest_s ? " " + mmss(st.rest_s) : "") : "Done"}</button>`).join("")}
         </div>
-        <div class="row"><button class="link l-add">+ set</button>
+        <div class="row"><button class="link l-add">Add set</button>
           <input class="l-notes" style="flex:1" placeholder="notes (felt easy, shoulder twinge…)" value="${esc(e.notes)}"></div>
       </div>`).join("")}
-    <div class="row" style="margin-bottom:16px"><button class="btn" id="l-addex">+ Add exercise</button></div>
+    <div class="row" style="margin-bottom:16px"><button class="btn" id="l-addex">Add exercise</button></div>
     <div class="panel">
       <div class="row"><label>Energy 1–5 <input type="number" min="1" max="5" id="l-energy" value="${esc(cur.energy)}"></label>
-        <label>Bodyweight kg <input type="number" step="0.1" id="l-bw" value="${esc(cur.bodyweight_kg)}"></label></div>
+        <label>Bodyweight kg <input type="number" step="0.1" id="l-bw" value="${esc(cur.bodyweight_kg)}" placeholder="from Health"></label></div>
       <label style="margin-top:10px">Session notes (sleep, how you felt, anything odd)<textarea id="l-notes">${esc(cur.notes)}</textarea></label>
       <div class="row" style="margin-top:10px;justify-content:space-between">
         <button class="btn danger" id="discard">Discard session</button>
         <button class="btn primary" id="finish2">Finish session</button></div>
     </div>`;
-  const tickElapsed = () => { const e = $("#elapsed"); if (e) e.textContent = mmss((Date.now() - cur.started_at) / 1000) + " elapsed"; };
+  const tickElapsed = () => { const e = $("#elapsed"); if (e) e.textContent = mmss((Date.now() - cur.started_at) / 1000); };
   tickElapsed(); clearInterval(renderToday.t); renderToday.t = setInterval(tickElapsed, 1000);
   document.querySelectorAll(".lex").forEach(box => {
     const e = cur.exercises[+box.dataset.i];
@@ -479,8 +837,8 @@ function renderToday() {
     box.querySelectorAll(".done-btn").forEach(b => b.onclick = () => {
       const j = +b.dataset.j, st = e.sets[j];
       if (timer.set === st) return stopTimer();          // tap "resting" to end the rest early
-      if (st.done) { st.done = false; delete st.rest_s; saveCurrent(true); return renderToday(); }
-      st.done = true; saveCurrent(true);
+      if (st.done) { st.done = false; delete st.rest_s; delete st.done_at; saveCurrent(true); return renderToday(); }
+      st.done = true; st.done_at = Date.now(); saveCurrent(true);  // done_at records the real order of the session
       startTimer(st, e.name + " set " + (j + 1), j === e.sets.length - 1 ? e.rest_next_s : e.rest_s);  // re-renders via timer.onChange
     });
   });
@@ -501,19 +859,25 @@ async function finishSession() {
   if (timer.startedAt) stopTimer();
   clearTimeout(saveTimer);  // a pending autosave would recreate current.json after the finish
   const skipped = cur.exercises.filter(e => e.name && !e.sets.some(s => s.done)).map(e => e.name);
+  // Exercises are saved in the order they were actually done (first set ticked), each with its
+  // place in the plan, so a machine being taken or a pair shows up in the log without a note.
+  const firstDone = e => Math.min(...e.sets.filter(s => s.done && s.done_at).map(s => s.done_at));  // Infinity if none
+  const done = cur.exercises.filter(e => e.name && e.sets.some(s => s.done)).sort((a, b) => firstDone(a) - firstDone(b) || 0);
   const session = {
     date: cur.date, title: cur.title, energy: cur.energy, bodyweight_kg: cur.bodyweight_kg,
     duration_min: Math.round((Date.now() - cur.started_at) / 60000),
     notes: [cur.notes.trim(), skipped.length ? "Skipped: " + skipped.join(", ") + "." : ""].filter(Boolean).join(" "),
-    exercises: cur.exercises.filter(e => e.name && e.sets.some(s => s.done)).map(e => ({
-      name: e.name, notes: [e.notes, ...e.sets.filter(s => s.done && s.target_kg != null && +s.weight_kg !== +s.target_kg)
+    exercises: done.map(e => ({
+      name: e.name, planned_pos: e.plan_pos || null,
+      notes: [e.notes, ...e.sets.filter(s => s.done && s.target_kg != null && +s.weight_kg !== +s.target_kg)
         .slice(0, 1).map(() => "plan was " + e.sets.map(s => s.target_kg).join("/") + " kg")].filter(Boolean).join("; "),
-      sets: e.sets.filter(s => s.done).map(({ weight_kg, reps, rpe, rest_s }) => ({ weight_kg, reps, rpe, rest_s })) })),
+      sets: e.sets.filter(s => s.done).map(({ weight_kg, reps, rpe, rest_s, done_at }) =>
+        ({ weight_kg, reps, rpe, rest_s, done_at: done_at ? localStamp(done_at) : null })) })),
   };
   let saved;
   try { saved = await (await api("/api/finish", { method: "POST", body: JSON.stringify(session) })).json(); }
   catch (err) { return toast("Error: " + err.message); }
-  cur = null; clearInterval(renderToday.t); toast("Session saved"); load(); renderToday();
+  cur = null; clearInterval(renderToday.t); toast("Session saved"); await Promise.all([load(), loadGoal()]); renderToday(); scrollTo(0, 0);
 }
 async function loadReview(force) {
   clearTimeout(pollTimer);
@@ -522,7 +886,7 @@ async function loadReview(force) {
   try { a = force ? await (await api("/api/analysis/" + force, { method: "POST" })).json() : await (await api("/api/analysis")).json(); }
   catch { box.innerHTML = `<h2>Last session review</h2><div class="muted">Couldn't load.</div>`; return; }
   if (!a) { box.innerHTML = `<h2>Last session review</h2><div class="muted">No sessions yet.</div>`; return; }
-  const head = `<h2>Review of ${esc(a.id)}</h2>`;
+  const head = `<h2>Review of ${fmtDate(a.id.slice(0, 10))}</h2>`;
   if (a.status === "done") box.innerHTML = head + `<div class="md">${md(a.markdown)}</div>
     <button class="link" id="rerun">Re-run analysis</button>`;
   else if (a.status === "running") {
@@ -540,7 +904,22 @@ async function loadReview(force) {
   const rr = $("#rerun"); if (rr) rr.onclick = () => loadReview(a.id);
 }
 
-load().then(loadToday);
+drawTimer();
+const swStart = initPush();
+load().then(() => showTab(location.hash.slice(1) || "today"));
+// Coming back to the app after a while: refresh the numbers, unless a session is being logged.
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 6e4 && !cur && !$("#tab-today").classList.contains("hidden")) load().then(loadToday);
+});
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === lastWidth) return;
+  lastWidth = innerWidth;
+  if (!$("#tab-progress").classList.contains("hidden")) renderProgress();
+  if ($("#goalchart") && !$("#tab-goal").classList.contains("hidden")) renderGoal();
+});
 </script>
 </body>
 </html>
